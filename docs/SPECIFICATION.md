@@ -168,8 +168,8 @@ rediscovered as a rejected alternative in an ADR.
 - The licence is BSD-3-Clause; every dependency and everything bundled, themes, fonts, TextMate
   grammars and Paged.js among them, carries a compatible licence. There are two exceptions.
   `giallo`, the highlighter behind the TextMate code engine, is under EUPL-1.2. The citation styles
-  and locales that Typst compiles in are under CC BY-SA 3.0. Every release archive carries a notice
-  that names both and where their sources are.
+  and locales of the CSL project that Typst compiles in are under CC BY-SA 3.0. Every release
+  archive carries a notice that names both and where their sources are.
 - One maintainer works with one coding agent.
 - Nectar is distributed as binaries in GitHub releases, with SHA-256 checksums; not on crates.io
   and not on npm. A Dev Container Feature that installs these binaries may follow.
