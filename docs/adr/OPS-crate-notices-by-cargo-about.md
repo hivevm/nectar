@@ -1,6 +1,6 @@
 # OPS-crate-notices-by-cargo-about: cargo-about writes the notices of the Rust crates into the NOTICE of each release archive
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2026-12-19
 - **Deciders:** Markus Brigl
 - **Applies to:** `scripts/release.sh`, `scripts/host/github/check-release-workflow.sh`, `.github/workflows/nectar-release.yml`, the configuration of cargo-about and the texts under `release/`, its installation in `.devcontainer/setup.sh` and `.github/workflows/checks.yml`, and every change of the crates the binary compiles in
