@@ -488,6 +488,8 @@ styles_noticed() {
     echo "the NOTICE of hayagriva is not the one OUT-citation-styles-by-sa read: ${*:-none}" >&2
     return 1
   fi
+  grep -raq 'creativecommons.org/licenses/by-sa/3.0' "$1/archive" 2> /dev/null \
+    || { echo "$1/archive holds no work under CC BY-SA 3.0, where the styles were" >&2; return 1; }
   other="$(grep -raL 'creativecommons.org/licenses/by-sa/3.0' "$1/archive" \
     | grep -v '/styles/alphanumeric\.cbor$')"
   [[ -z "$other" ]] \
@@ -556,6 +558,10 @@ check_crate_notices() {
     || { echo "styles_noticed accepts two versions of hayagriva" >&2; errors=1; }
   ! styles_noticed "$work/styles" "$sum" 2> /dev/null \
     || { echo "styles_noticed accepts a missing hayagriva" >&2; errors=1; }
+  mkdir -p "$work/empty/archive"
+  cp "$work/a/NOTICE" "$work/empty/"
+  ! styles_noticed "$work/styles" "$sum" "$work/empty" 2> /dev/null \
+    || { echo "styles_noticed accepts a hayagriva without styles" >&2; errors=1; }
   echo "MIT" > "$work/a/archive/styles/two.cbor"
   ! styles_noticed "$work/styles" "$sum" "$work/a" 2> /dev/null \
     || { echo "styles_noticed accepts a style under another licence" >&2; errors=1; }
