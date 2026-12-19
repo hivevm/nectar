@@ -113,8 +113,10 @@ None.
 - Negative / trade-offs: the `NOTICE` grows by about 0.5 MB. An update of Typst, `i_key_sort` or
   `roughr` has to bring the text the repository carries up to date.
 - Negative / trade-offs: cargo-about lists procedural macros too, which no binary holds.
-- Follow-ups: whether the CC BY-SA 3.0 works that the `NOTICE` files of `citationberg` and
-  `hayagriva` name reach the binary, and whether the specification allows them.
+- Follow-ups: the citation styles of `hayagriva`, which Typst compiles in, are under CC BY-SA 3.0.
+  The licence field of the crate does not say so, and `cargo deny` does not see it. Whether the
+  specification allows them is a decision of its own. `citationberg` holds such works in its tests
+  only.
 
 ## Enforcement
 
