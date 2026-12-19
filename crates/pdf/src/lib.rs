@@ -105,8 +105,8 @@ fn render_document(
     } else {
         &ctx.config.title
     };
-    // Only Typst knows which images it can embed. When it refuses the document, each image is
-    // tried alone, and the document is typeset again without those that failed.
+    // Only Typst knows which images and diagrams it can embed. When it refuses the document, each
+    // is tried alone, and the document is typeset again without those that failed.
     let mut refused: HashMap<String, String> = HashMap::new();
     loop {
         let embeddable = |path: &&String| !refused.contains_key(*path);

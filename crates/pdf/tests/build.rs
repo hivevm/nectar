@@ -295,6 +295,21 @@ fn a_cover_image_or_watermark_the_pdf_cannot_embed_is_a_warning() {
     }
 }
 
+#[test]
+fn a_cover_image_without_a_cover_is_not_reported() {
+    let root = &MemoryFiles::new();
+    write(root, "old.bmp", b"BM");
+    write(
+        root,
+        "nectar.toml",
+        b"[[document]]\nsource = \"main.md\"\n[document.print]\ncover = false\ncover_image = \"old.bmp\"\n",
+    );
+    // The image in the source makes the PDF try every image it was given.
+    let (_, diagnostics) = pdf_of(root, "# Manual\n\n![x](old.bmp)\n");
+    let files: Vec<&str> = diagnostics.iter().map(|d| d.1.as_str()).collect();
+    assert_eq!(files, ["main.md"], "{diagnostics:?}");
+}
+
 // Verifies: G-4
 #[test]
 fn a_link_the_pdf_cannot_hold_is_a_warning_and_keeps_its_text() {
