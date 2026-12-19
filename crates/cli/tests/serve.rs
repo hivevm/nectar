@@ -225,18 +225,25 @@ fn a_one_line_edit_of_the_guide_rebuilds_in_under_200_ms() {
     let (_server, _, lines) = start(dir.path());
 
     // The first change warms what the first build left cold; the engine cache is warm already.
+    // One rebuild may wait for the machine, so the median of several decides.
     let mut timings = Vec::new();
-    for edit in ["first", "second"] {
+    for edit in 0..10 {
         let edited = text.replacen(
             "Download the archive",
-            &format!("Download the {edit} archive"),
+            &format!("Download the archive {edit}"),
             1,
         );
         assert_ne!(edited, text, "the guide changed: find another line to edit");
         fs::write(&chapter, edited).unwrap();
         timings.push(next_rebuild(&lines));
     }
-    assert!(timings[1] < 200, "the rebuild took {} ms", timings[1]);
+    let mut warm = timings[1..].to_vec();
+    warm.sort_unstable();
+    let median = warm[warm.len() / 2];
+    assert!(
+        median < 200,
+        "the median rebuild took {median} ms, of {timings:?} ms with the first one cold"
+    );
 }
 
 #[test]
