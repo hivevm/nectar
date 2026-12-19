@@ -8,7 +8,8 @@
 >
 > **Last design revision:** 2026-11-07, due after 20 changes. The revision that took the count
 > moves the date; the number is this project's to set; a sensor counts the changes outside
-> `docs/` since the commit that set the date and says when the next is due
+> `docs/` since the commit that set the date, leaves out those a closed spec covers, and says when
+> the next is due
 > ([NUC-design-is-revised §4](adr/NUC-design-is-revised.md)).
 
 ## Context
@@ -29,6 +30,11 @@ it reads only the `[engine]` table of the `nectar.toml` that `-C` names, and not
 project's files, images from the web, external programs for diagrams, and the browser of
 `nectar serve`; so do the threads that run the code engines side by side
 ([ARCH-core-owns-its-ports](adr/ARCH-core-owns-its-ports.md)).
+
+The repository's own checks are split the same way. What GitHub reads and the scripts that call
+it are an adapter, `.github/` and `scripts/host/github/`. The other scripts and their library, the
+git hooks, and the scripts of the skills need git and bash, and `nuc` for the hooks
+([NUC-host-is-an-adapter](adr/NUC-host-is-an-adapter.md)).
 
 ## Building blocks
 
@@ -95,4 +101,4 @@ carries; `scripts/check-all.sh` runs `scripts/release.sh` without a command to t
 and the installer before a tag is pushed
 ([OPS-release-archives-attested](adr/OPS-release-archives-attested.md)). The user guide in
 `docs/guide/` is the project the checks build
-([OPS-cargo-clippy-deny-toolchain](adr/OPS-cargo-clippy-deny-toolchain.md)).
+([OPS-linux-gates-platforms-report](adr/OPS-linux-gates-platforms-report.md)).

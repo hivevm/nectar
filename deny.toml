@@ -1,4 +1,4 @@
-# cargo-deny configuration, run by scripts/check-build.sh (OPS-cargo-clippy-deny-toolchain).
+# cargo-deny configuration, run by scripts/check-build.sh (OPS-linux-gates-platforms-report).
 
 [graph]
 all-features = true

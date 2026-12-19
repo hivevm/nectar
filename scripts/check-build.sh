@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
 #
-# Builds, tests and lints Nectar (OPS-cargo-clippy-deny-toolchain).
+# Builds, tests and lints Nectar (OPS-linux-gates-platforms-report).
 #
 # The one script behind the Build, Test & Run section of README.md: scripts/check-all.sh runs it
-# before a push, and the build job of .github/workflows/checks.yml runs it on Linux, macOS and
-# Windows after setting up the toolchain. Every step runs even after an earlier one fails, so a
-# single run reports everything that is wrong.
+# before a push, in CI too, and .github/workflows/platforms.yml runs it on macOS and Windows. Every
+# step runs even after an earlier one fails, so a single run reports everything that is wrong.
 #
 # - rustfmt and Clippy, with every warning denied, rustc's dead_code lint among them;
 # - the tests of the workspace, but the timed ones, which scripts/check-timed.sh runs alone;
@@ -51,10 +50,16 @@ step() {
   "$@" || failed+=("$label")
 }
 
+# build_guide — the guide, by the nectar the tests use; scripts/check-epub.sh says why.
+build_guide() {
+  cargo build --quiet --workspace --tests \
+    && target/debug/nectar -C docs/guide build --output "$ROOT/target/guide"
+}
+
 step "Formatting" cargo fmt --all --check
 step "Clippy" cargo clippy --workspace --all-targets -- -D warnings
 step "Tests" cargo test --workspace
-step "Guide build" cargo run --quiet -p nectar -- -C docs/guide build --output "$ROOT/target/guide"
+step "Guide build" build_guide
 step "WebAssembly" cargo build --quiet --profile wasm-link --target wasm32-unknown-unknown \
   -p nectar-wasm-link
 step "Dependencies" cargo deny --all-features check licenses bans sources

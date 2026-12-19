@@ -16,58 +16,23 @@ base. This section carries only the mechanics of the record;
 verifies.
 
 - **File.** Copy [`template.md`](template.md) to `<CAT>-<slug>.md` and head it
-  `# <CAT>-<slug>: <title>`, the category from the [list](#categories). The author picks the
-  identifier when creating the file, and it never changes or returns
-  ([NUC-adrs-are-named-by-category §1](NUC-adrs-are-named-by-category.md)).
+  `# <CAT>-<slug>: <title>`, the category from the [list](#categories). The identifier follows
+  [NUC-adrs-are-named-by-category §1](NUC-adrs-are-named-by-category.md).
 - **Wording.** The *Decision* and the *Enforcement* follow the writing rule of
   [`AGENTS.md` §4](../../AGENTS.md#4-working-style).
-- **Index.** The tables below list the project's ADRs, grouped by category, and no `NUC-` ADR
-  ([NUC-adrs-are-named-by-category §5](NUC-adrs-are-named-by-category.md)). They change in the same
-  commit as the ADR they describe, for additions, supersessions, and status flips alike. The status
-  is shown via the legend's bullet and the ADR's `Applies to` header is mirrored verbatim in its own
-  column. The index routes a reader from a change to the decisions that bind it, so a row says what
-  its ADR governs without the file being opened. Two tables keep what a session reads apart from
-  what it looks up: an accepted or proposed ADR sits under **Binding**, a superseded or rejected one
-  under **Superseded and rejected**, and a status flip moves the row.
-- **Identifiers are permanent once on `main`.** A normalization keeps them, and only a merged or
-  split ADR takes a new one
-  ([NUC-decisions-are-proposed-then-accepted §8](NUC-decisions-are-proposed-then-accepted.md)).
-  Between two normalizations, never rename, delete, or merge an ADR there: other ADRs, commits
-  (`Implements <CAT>-<slug>`), and code cite it. A superseded ADR keeps its file and its body. The
-  superseding ADR's `Supersedes` field names it from the proposal on; its `Status` line flips to
-  `⚪ superseded by <CAT>-<slug>` in the change where a human accepts the successor
-  ([NUC-adrs-are-named-by-category §4](NUC-adrs-are-named-by-category.md)), its index row moving
-  with it.
-- **Between normalizations, sprawl is curbed by supersession, never by editing.** One ADR may
-  supersede several whose decisions have grown into one. Its `Supersedes` field names each, and
-  each flips its status when the superseding ADR is accepted, so the set an agent reads shrinks
-  while every identifier and every body stays.
-- **A normalization restates the record**
-  ([NUC-decisions-are-proposed-then-accepted §8](NUC-decisions-are-proposed-then-accepted.md)).
-  - **Start.** The tree has no proposed ADR, no feature spec or ticket under `docs/plan/`, and
-    green checks.
-  - **Steps.** Three, in this order on one branch, each handed to the human and confirmed
-    before the next begins: the restated specification, whose `G-n` and `Q-n` run from 1; the
-    supersessions it calls for; and the restated record. The record begins once the human has
-    decided each supersession. One pull request lands them, merged by a human.
-  - **Identifiers.** An ADR restated alone keeps its identifier; a merged or split one takes a
-    new one. The `NUC-` files stay as the release brought them.
-  - **Clauses.** Every clause of an old ADR lives on in one new ADR. The hand-off of the
-    record lists each clause with the new ADR that carries it.
-  - **Header.** A new ADR keeps the status of the ADRs it restates. Its `Deciders` name all of
-    theirs, its `Date` is the latest of theirs, and it has no `Supersedes` field. In an
-    adoption, an ADR the project had accepted stays accepted. A decision found outside any
-    record enters as proposed.
-  - **Dead ADRs.** Superseded and rejected ADRs are deleted. What one of them chose, and why it
-    did not stand, becomes an entry under *Alternatives considered* in the new ADR that governs
-    its topic.
-  - **References.** Each step moves its references with a map, old to new, applied by the map
-    script of the `normalize` skill. The map stands in the hand-off and the
-    commit body, and in no document. A commit older than the normalization cites the identifiers
-    it had then.
-- **Cite only what exists.** Every citation, `<CAT>-<slug>` or a clause `<CAT>-<slug> §n`, names a
-  file already in this directory. An anticipated follow-up is described by topic ("a follow-up ADR
-  on session storage"). What counts as a citation, and its form in Markdown, is
+- **Index.** The tables below follow
+  [NUC-adrs-are-named-by-category §5](NUC-adrs-are-named-by-category.md). A row lets a reader
+  route a change to the decisions that bind it without opening the file.
+- **Supersession.** The successor's `Supersedes` field and the old ADR's status line
+  `⚪ superseded by <CAT>-<slug>` name each other, as
+  [NUC-adrs-are-named-by-category §4](NUC-adrs-are-named-by-category.md) says. One ADR that
+  supersedes several shrinks the set an agent reads, while the old files stay until a
+  normalization
+  ([NUC-decisions-are-proposed-then-accepted §6](NUC-decisions-are-proposed-then-accepted.md)).
+- **Normalization.** The rules are
+  [NUC-decisions-are-proposed-then-accepted §8](NUC-decisions-are-proposed-then-accepted.md), and
+  the order of work is the `normalize` skill. Its map script moves the references.
+- **Citations.** What counts as a citation, and its form in Markdown, is
   [NUC-adrs-are-named-by-category §6](NUC-adrs-are-named-by-category.md).
 
 ## Index
@@ -104,7 +69,7 @@ is the table a session reads.
 | ADR | Title | Applies to | Status |
 |-----|-------|------------|--------|
 | [SEC-actions-pinned-by-sha](SEC-actions-pinned-by-sha.md) | The workflows reference every action by its full commit SHA, kept current by Dependabot | every `uses:` line under `.github/workflows/`, `.github/dependabot.yml`, and `scripts/check-all.sh` | 🟢 accepted |
-| [OPS-cargo-clippy-deny-toolchain](OPS-cargo-clippy-deny-toolchain.md) | Cargo builds and tests Nectar, rustfmt, Clippy and cargo-deny are its first sensors, run by one script, and the user guide is the project the checks build | `Cargo.toml`, `deny.toml`, `scripts/check-build.sh`, `scripts/check-all.sh`, the `build` job of `.github/workflows/checks.yml`, the Build, Test & Run section of `README.md`, `docs/guide/`, and the tests that measure Q-2, Q-3 and Q-4 | 🟢 accepted |
+| [OPS-linux-gates-platforms-report](OPS-linux-gates-platforms-report.md) | Cargo builds, tests and lints Nectar by scripts every push runs; CI gates a merge on Linux and reports on macOS and Windows | `Cargo.toml`, `deny.toml`, `scripts/check-build.sh`, `scripts/check-timed.sh`, `scripts/check-all.sh`, `.github/workflows/checks.yml`, the workflow that builds on macOS and Windows, the Build, Test & Run section of `README.md`, `docs/guide/`, and the tests that measure Q-2, Q-3 and Q-4 | 🟢 accepted |
 | [OPS-release-archives-attested](OPS-release-archives-attested.md) | A Nectar release is archives built against glibc 2.35, their checksums and a provenance attestation for each, and the repository carries the installer that verifies them | `.github/workflows/nectar-release.yml`, `scripts/release.sh`, `release/install-nectar.sh` and the check that tests it, and every installer outside this repository that takes a Nectar release, such as the Dev Container Feature of `hivevm/features` | 🟢 accepted |
 | [API-render-runs-one-engine](API-render-runs-one-engine.md) | `nectar render` runs one code engine on one text | the command line in `crates/cli/`, its `render` command and its arguments, and the tests in `crates/cli/tests/render.rs` | 🟢 accepted |
 | [API-rough-defaults-in-config](API-rough-defaults-in-config.md) | `[engine.rough]` in `nectar.toml` sets the defaults of the rough engine | the keys of `[engine.rough]` in `nectar.toml`, how the command line hands them to the rough engine in `crates/cli/` and `crates/rough/`, and the tests that verify them | 🟢 accepted |
@@ -125,4 +90,6 @@ The record of what was decided against or replaced: read one when a change touch
 governed, to learn why the current decision stands. A row moves here in the change that
 flips its status.
 
-None yet.
+| ADR | Title | Applies to | Status |
+|-----|-------|------------|--------|
+| [OPS-cargo-clippy-deny-toolchain](OPS-cargo-clippy-deny-toolchain.md) | Cargo builds and tests Nectar, rustfmt, Clippy and cargo-deny are its first sensors, run by one script, and the user guide is the project the checks build | `Cargo.toml`, `deny.toml`, `scripts/check-build.sh`, `scripts/check-all.sh`, the `build` job of `.github/workflows/checks.yml`, the Build, Test & Run section of `README.md`, `docs/guide/`, and the tests that measure Q-2, Q-3 and Q-4 | ⚪ superseded by OPS-linux-gates-platforms-report |

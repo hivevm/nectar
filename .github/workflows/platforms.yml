@@ -1,0 +1,58 @@
+name: Platforms
+
+# Builds, tests, and lints Nectar on macOS and Windows (OPS-linux-gates-platforms-report §6). It
+# gates nothing: the one required check is the job of checks.yml, which runs on Linux. The
+# maintainer reads this workflow's result before merging a pull request, and does not merge while
+# it is red. scripts/check-all.sh names it on a '# Not a gate:' line and runs the same scripts.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  # Once a week against main without a change, as checks.yml.
+  schedule:
+    - cron: "17 5 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env:
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # rustup ships with the runner images; the toolchain is the latest stable, as in checks.yml.
+      - name: Set up the Rust toolchain
+        shell: bash
+        run: rustup toolchain install stable --profile minimal -c rustfmt,clippy -t wasm32-unknown-unknown && rustup default stable
+      # The scripts stop below bash 4.4 (NUC-checks-are-bash §1), and macOS ships bash 3.2: a
+      # current bash from Homebrew comes first on the runner's PATH.
+      - name: Install a current bash
+        if: runner.os == 'macOS'
+        run: brew install bash
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39 # v2.90.3
+        with:
+          tool: cargo-deny@0.20.2
+      - name: Build, test and lint Nectar
+        shell: bash
+        run: bash scripts/check-build.sh
+      # After the parallel tests, alone, also when they failed: scripts/check-timed.sh says why.
+      - name: Run the timed tests
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: bash scripts/check-timed.sh

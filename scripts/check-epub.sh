@@ -248,8 +248,13 @@ MD
 # A form feed and an escape, as text pasted from a terminal gives them.
 printf '\n## Control\f characters\n\n%s\nterminal \033[0m output\n%s\n' '```' '```' >> "$fixture/images.md"
 
+# The nectar that 'cargo test --workspace' builds. 'cargo run -p nectar' selects other features, so
+# it replaces target/debug/nectar, and the tests scripts/check-build.sh runs beside this script
+# then find no binary to start.
+cargo build --quiet --workspace --tests
+
 build() {
-  if ! cargo run --quiet -p nectar -- --offline -C "$1" build --output "$2" 2>"$out/build.log"; then
+  if ! target/debug/nectar --offline -C "$1" build --output "$2" 2>"$out/build.log"; then
     cat "$out/build.log" >&2
     echo "check-epub: the build of $1 failed" >&2
     exit 1

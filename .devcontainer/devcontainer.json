@@ -24,8 +24,9 @@
 
   // A fresh, world-writable /tmp at run time. Under Podman, the build steps that install the
   // Features bind-mount their sources under /tmp, and buildah commits /tmp as root-owned 0755;
-  // VS Code then fails to attach because the remote user cannot create /tmp/.X11-unix.
-  "runArgs": ["--tmpfs", "/tmp:mode=1777"],
+  // VS Code then fails to attach because the remote user cannot create /tmp/.X11-unix. `exec`,
+  // since Docker mounts a tmpfs noexec and the self-tests start the stand-ins they write there.
+  "runArgs": ["--tmpfs", "/tmp:mode=1777,exec"],
 
   "shutdownAction": "stopContainer",
 
@@ -77,7 +78,11 @@
     // WebAssembly target that scripts/check-build.sh checks the core and the renderers against.
     "ghcr.io/devcontainers/features/rust:1": {
       "targets": "wasm32-unknown-unknown"
-    }
+    },
+    // nuc — the binary the git hooks under .githooks/ hand their work to; a hook without it
+    // refuses (NUC-hooks-run-nuc §4, §5). The Feature verifies the binary against the checksums
+    // of its release.
+    "ghcr.io/hivevm/features/nuc:0": {}
   },
 
   "customizations": {
