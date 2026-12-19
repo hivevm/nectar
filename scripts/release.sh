@@ -353,7 +353,7 @@ join_notices() {
     }
     # A text that differs from an earlier one only in blank lines at its ends joins its crates.
     function block(names, body) {
-      gsub(/^[ \t\n]+|[ \t\n]+$/, "", body)
+      sub(/^([ \t]*\n)+/, "", body); sub(/[ \t\n]+$/, "", body)
       if (!((licence, body) in at)) {
         at[licence, body] = ++blocks; title[blocks] = licence; texts_of[blocks] = body
       }
@@ -523,6 +523,7 @@ check_crate_notices() {
     metadata="$(cargo metadata --offline --locked --format-version 1)" || errors=1
     mapfile -t packages < <(grep -oE '"manifest_path":"[^"]+"' <<< "$metadata" \
       | sed -E 's/.*:"(.*)\/Cargo\.toml"$/\1/')
+    ((${#packages[@]})) || { echo "cargo metadata names no package" >&2; errors=1; }
     missing="$(missing_notices "$work/all" "${packages[@]}")"
     [[ -z "$missing" ]] \
       || { echo "the notices lack the NOTICE of: ${missing//$'\n'/, }" >&2; errors=1; }
@@ -532,13 +533,13 @@ check_crate_notices() {
   return "$errors"
 }
 
-# write_notices — target/notices/<target>.txt for every target. One that fails leaves no file, which
-# package would take for whole.
+# write_notices — target/notices/<target>.txt for every target. A run that fails leaves no
+# file of an earlier one, which package would take for its own.
 write_notices() {
   local target
   mkdir -p target/notices
+  rm -f target/notices/*.txt
   for target in "${TARGETS[@]}"; do
-    rm -f "target/notices/$target.txt"
     crate_notices "target/notices/$target.partial" "$target"
     mv "target/notices/$target.partial" "target/notices/$target.txt"
     echo "target/notices/$target.txt"
