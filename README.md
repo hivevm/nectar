@@ -48,11 +48,11 @@ vocabulary in [`docs/GLOSSARY.md`](docs/GLOSSARY.md).
 <!-- This section is the single source for build/test/lint/run commands; both humans and
      agents rely on it, and the rule file names it. -->
 
-The Dev Container brings Rust with the `wasm32-unknown-unknown` target, cargo-deny, Graphviz and
-PlantUML, with Java 21 as the runtime of PlantUML and of EPUBCheck, which `scripts/check-epub.sh`
-fetches, and strace, under which a test traces a build on Linux. The commands run from the
-repository root; `scripts/check-build.sh` runs build, test and lint in one go, and
-`scripts/check-timed.sh` the timed tests after it, alone, as the pre-push hook and CI do
+The Dev Container brings Rust with the `wasm32-unknown-unknown` target, cargo-deny,
+cargo-about, Graphviz and PlantUML, with Java 21 as the runtime of PlantUML and of EPUBCheck, which
+`scripts/check-epub.sh` fetches, and strace, under which a test traces a build on Linux. The
+commands run from the repository root; `scripts/check-build.sh` runs build, test and lint in one
+go, and `scripts/check-timed.sh` the timed tests after it, alone, as the pre-push hook and CI do
 ([OPS-linux-gates-platforms-report](docs/adr/OPS-linux-gates-platforms-report.md)):
 
 - **Build:** `cargo build --workspace`

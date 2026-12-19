@@ -5,10 +5,13 @@
 # that needs, and every Linux target builds on ubuntu-22.04 or ubuntu-22.04-arm, whose glibc is
 # 2.35, never on a *-latest runner. scripts/release.sh checks what the release packs.
 #
-# Verifies: OPS-release-archives-attested
+# The gate, the release and the Dev Container install one version of cargo-about, and the release
+# has an archive for each target scripts/release.sh writes the notices of.
+#
+# Verifies: OPS-release-archives-attested, OPS-crate-notices-by-cargo-about
 #
 #     scripts/host/github/check-release-workflow.sh [--root <dir>]
-# Exit code 0 when the workflow keeps both, 1 otherwise, and 2 on an argument it does not read.
+# Exit code 0 when the workflow keeps them, 1 otherwise, and 2 on an argument it does not read.
 
 set -uo pipefail
 
@@ -39,6 +42,25 @@ linux="$(awk '/^ +- target: / { target = $3 }
 if [[ -z "$linux" ]] || grep -Evq ' ubuntu-22\.04(-arm)?$' <<< "$linux"; then
   echo "nectar-release.yml builds a Linux target on a runner other than ubuntu-22.04 or" \
     "ubuntu-22.04-arm: ${linux:-none}" >&2
+  errors=1
+fi
+# One version of cargo-about, wherever it is installed.
+about() { grep -oE "$1[0-9]+\.[0-9]+\.[0-9]+" "$ROOT/$2" | sed -E 's/.*[^0-9.]//'; }
+versions="$(about 'CARGO_ABOUT_VERSION=' .devcontainer/setup.sh
+  about 'cargo-about@' .github/workflows/checks.yml
+  about 'cargo-about@' .github/workflows/nectar-release.yml)"
+if [[ "$(wc -l <<< "$versions")" != 3 || "$(sort -u <<< "$versions" | wc -l)" != 1 ]]; then
+  echo "the Dev Container, checks.yml and nectar-release.yml do not install one version of" \
+    "cargo-about: ${versions//$'\n'/, }" >&2
+  errors=1
+fi
+built="$(sed -nE 's/^ +- target: ([^ ]+)$/\1/p' "$workflow" | sort)"
+noticed="$(awk '/^TARGETS=\(/ { list = 1; sub(/^TARGETS=\(/, "") }
+  list { end = /\)/; gsub(/\)/, ""); for (i = 1; i <= NF; i++) print $i; if (end) exit }' \
+  "$ROOT/scripts/release.sh" | sort)"
+if [[ "$built" != "$noticed" ]]; then
+  echo "nectar-release.yml builds other targets than scripts/release.sh writes the notices of:" \
+    "${built//$'\n'/ } against ${noticed//$'\n'/ }" >&2
   errors=1
 fi
 ((errors == 0)) || { echo "Release workflow check FAILED." >&2; exit 1; }

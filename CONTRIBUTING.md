@@ -79,6 +79,8 @@ scripts/*.sh          # run by hand, steps 7 and 8 of the integration branches: 
 scripts/release.sh    # builds, packs, and sums the release archives; checks without a command
 release/install-nectar.sh
                       # installs one release, verified against its checksums
+release/about.toml    # cargo-about: the licences Nectar takes the crates under, for the notices of a
+                      # release; notices.hbs is its template, crates/ the texts no package holds
 .githooks/            # git hooks, the pinned shims of nuc: nothing lands on main locally; checks
                       # before a commit, a merge, and a push; their blob list nuc.blobs
 nuc.toml              # the minimum nuc the hooks need and the hook/ rules they run

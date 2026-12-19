@@ -93,11 +93,14 @@ root and swaps the build the server answers from. Details are in [`docs/DESIGN.m
 ## Delivery
 
 A tag `nectar-vX.Y.Z` starts `.github/workflows/nectar-release.yml`, which runs
-`scripts/release.sh`: it builds the command line per target, Linux on `ubuntu-22.04` against
-glibc 2.35, packs each archive with `LICENSE` and the crates' `NOTICE` files, writes `SHA256SUMS`,
-attests every archive and publishes the release. `release/install-nectar.sh` fetches one
-version's archive for the host and installs it only when it matches the checksums its caller
-carries; `scripts/check-all.sh` runs `scripts/release.sh` without a command to test the packing
+`scripts/release.sh`: a first job on Linux has cargo-about write the notices of the Rust crates
+each target compiles in, from `release/about.toml` and the texts in `release/crates/`
+([OPS-crate-notices-by-cargo-about](adr/OPS-crate-notices-by-cargo-about.md)). It then builds the
+command line per target, Linux on `ubuntu-22.04` against glibc 2.35, packs each archive with
+`LICENSE` and one `NOTICE` of the bundled works and those crates, writes `SHA256SUMS`, attests
+every archive and publishes the release. `release/install-nectar.sh` fetches one version's archive
+for the host and installs it only when it matches the checksums its caller carries;
+`scripts/check-all.sh` runs `scripts/release.sh` without a command to test the packing
 and the installer before a tag is pushed
 ([OPS-release-archives-attested](adr/OPS-release-archives-attested.md)). The user guide in
 `docs/guide/` is the project the checks build
