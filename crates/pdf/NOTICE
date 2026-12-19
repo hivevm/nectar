@@ -14,3 +14,11 @@ former Gradle plugin of the Nectar repository.
 
 Typesetting is done by Typst (https://typst.app), licensed under the Apache License 2.0;
 see LICENSE-Apache-2.0.txt
+
+Typst compiles in citation styles and locales of the Citation Style Language project (CSL),
+https://citationstyles.org/, as the crate hayagriva packs them. They come from
+https://github.com/citation-style-language/styles and
+https://github.com/citation-style-language/locales, and their authors and translators are named in
+the metadata of each. They are licensed under the Creative Commons Attribution-ShareAlike 3.0
+Unported licence, https://creativecommons.org/licenses/by-sa/3.0/, and keep that licence, whatever
+the licence of Nectar.

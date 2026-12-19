@@ -19,7 +19,10 @@
 #   the crates, the theme's included, with the licence texts they point to
 #   (Verifies: OPS-release-archives-attested); cargo-about writes the notices of the crates of all
 #   targets, with no placeholder for a copyright line, under the licences deny.toml allows, and
-#   package refuses a target without its notices (Verifies: OPS-crate-notices-by-cargo-about);
+#   package refuses a target without its notices (Verifies: OPS-crate-notices-by-cargo-about); an
+#   archive's NOTICE names the CSL project and the licence of its citation styles, which hayagriva
+#   packs, and the NOTICE of hayagriva is the one that decision read
+#   (Verifies: OUT-citation-styles-by-sa);
 # - notices writes target/notices/<target>.txt for every target: the notices of the crates its
 #   binary compiles in, which package appends to the NOTICE of the archive. It runs on Linux, where
 #   cargo-about has a published binary, for the targets of every host;
@@ -45,6 +48,10 @@ GLIBC_FLOOR=2.35
 # The targets a release has an archive for, as nectar-release.yml builds them.
 TARGETS=(x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu x86_64-apple-darwin
   aarch64-apple-darwin x86_64-pc-windows-msvc)
+
+# The NOTICE of hayagriva that OUT-citation-styles-by-sa read, by its SHA-256. Where an update of
+# hayagriva changes it, read which works and licences it names before this sum follows.
+STYLES_NOTICE_SHA256=c55d71b6d0b06bd6df5c0be804707430b8317550a6ec8ad8b140f2a0d0d798bc
 
 # shellcheck source-path=SCRIPTDIR source=lib/bash.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/bash.sh"
@@ -466,10 +473,26 @@ missing_notices() {
   done
 }
 
-# check_crate_notices — the rules of join_notices, licences, stale_texts and missing_notices on
-# fixtures, then the notices of the crates of all targets together.
+# styles_noticed <notice> <sha256> <file>... — whether the notice names the CSL project and the licence
+# of its styles, and the files are one NOTICE of hayagriva with that sum.
+styles_noticed() {
+  local notice="$1" sum="$2" address errors=0
+  shift 2
+  for address in https://citationstyles.org/ https://creativecommons.org/licenses/by-sa/3.0/; do
+    grep -qF "$address" "$notice" \
+      || { echo "the archive's NOTICE does not name $address for the citation styles" >&2; errors=1; }
+  done
+  if [[ $# -ne 1 ]] || ! sha256sum -c --status <<< "$sum  $1"; then
+    echo "the NOTICE of hayagriva is not the one OUT-citation-styles-by-sa read: ${*:-none}" >&2
+    errors=1
+  fi
+  return "$errors"
+}
+
+# check_crate_notices — the rules of join_notices, licences, stale_texts, missing_notices and
+# styles_noticed on fixtures, then the notices of the crates of all targets together.
 check_crate_notices() {
-  local work errors=0 out stale missing metadata packages
+  local work errors=0 out stale missing metadata packages styles sum gone
   work="$(mktemp -d)"
   # shellcheck disable=SC2064 # the directory is fixed now
   trap "rm -rf '$work'" RETURN
@@ -508,6 +531,19 @@ check_crate_notices() {
   touch "$work/packages"/{a-1.0.0,c-1.0.0-rc.1,d-1.0.0}/NOTICE
   [[ "$(missing_notices "$work/out" "$work/packages"/*)" == $'typst\nc-1.0.0-rc.1' ]] \
     || { echo "missing_notices does not name Typst and the crate whose NOTICE is missing" >&2; errors=1; }
+  echo "https://citationstyles.org/ https://creativecommons.org/licenses/by-sa/3.0/" > "$work/styles"
+  sum="$(sha256sum "$work/a/NOTICE" | cut -d ' ' -f 1)"
+  styles_noticed "$work/styles" "$sum" "$work/a/NOTICE" \
+    || { echo "styles_noticed refuses a notice that names project and licence" >&2; errors=1; }
+  for gone in citationstyles.org by-sa/3.0; do
+    sed "s#$gone##" "$work/styles" > "$work/styles-gone"
+    ! styles_noticed "$work/styles-gone" "$sum" "$work/a/NOTICE" 2> /dev/null \
+      || { echo "styles_noticed accepts a notice without $gone" >&2; errors=1; }
+  done
+  ! styles_noticed "$work/styles" "$sum" "$work/styles" 2> /dev/null \
+    || { echo "styles_noticed accepts another NOTICE of hayagriva" >&2; errors=1; }
+  ! styles_noticed "$work/styles" "$sum" 2> /dev/null \
+    || { echo "styles_noticed accepts a missing NOTICE of hayagriva" >&2; errors=1; }
   [[ "$(licences release/about.toml | grep -c .)" -gt 1 ]] \
     || { echo "licences reads none from release/about.toml" >&2; errors=1; }
   if ! out="$(diff <(licences deny.toml) <(licences release/about.toml))"; then
@@ -527,6 +563,9 @@ check_crate_notices() {
     missing="$(missing_notices "$work/all" "${packages[@]}")"
     [[ -z "$missing" ]] \
       || { echo "the notices lack the NOTICE of: ${missing//$'\n'/, }" >&2; errors=1; }
+    mapfile -t styles < <(printf '%s/NOTICE\n' "${packages[@]}" | grep '/hayagriva-[0-9][^/]*/NOTICE$')
+    archive_notice crates "$work/archive-NOTICE" \
+      && styles_noticed "$work/archive-NOTICE" "$STYLES_NOTICE_SHA256" "${styles[@]}" || errors=1
   else
     errors=1
   fi
