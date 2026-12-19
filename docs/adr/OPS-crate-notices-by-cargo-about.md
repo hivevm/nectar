@@ -28,12 +28,14 @@ A trial on 2026-12-19 with cargo-about 0.9.3 and the `Cargo.lock` of that day sh
   licence, and `--fail` accepts that. The standard texts of MIT and BSD hold a placeholder such as
   `Copyright (c) <year> <copyright holders>` in place of the notice the licence asks for.
 - With MIT before Apache-2.0 in its order of preference, 16 crates get such a text. With Apache-2.0
-  first, 4 remain: `comrak`, `libm`, `i_key_sort` and `roughr`. The first two ship a file that
-  cargo-about does not recognize. The other two ship none, and their repositories hold one.
+  first, 5 remain: `comrak`, `libm`, `i_key_sort`, `roughr` and `roman-numerals-rs`. The first two
+  ship a file that cargo-about does not recognize. The next two ship none, and their repositories
+  hold one. The last offers 0BSD, whose standard text says `YEAR by AUTHOR EMAIL`, or CC0-1.0, whose
+  text has no copyright line.
 - cargo-about collects no `NOTICE` files. Four crates ship one: `citationberg`, `hayagriva`,
   `subsetter` and `typst-assets`. Typst keeps one in its repository and not in its packages.
   Apache-2.0 asks in section 4(d) for such a file where the work includes it.
-- The texts come to about 0.5 MB for a target.
+- The texts come to about 0.64 MB for a target, the `NOTICE` files included.
 - The project publishes cargo-about for Linux, Windows and Apple silicon, with a checksum for each
   archive. It publishes none for Macs with an Intel processor, where one release archive is built.
 
@@ -77,7 +79,7 @@ None.
   recognize texts, which cargo-about does and others maintain.
 - **A generated file in the repository** — a change shows in the pull request, and the release needs
   no tool. Not chosen: every update of a crate by Dependabot would have to regenerate a file of
-  about 0.5 MB, and one file could not name the crates of each target.
+  about 0.64 MB, and one file could not name the crates of each target.
 - **cargo-about in each packing job** — no artifact between jobs. Not chosen: it has no published
   binary for Macs with an Intel processor, so that job would compile it.
 - **One file for all targets** — one run instead of five. Not chosen: an archive would name crates
@@ -111,7 +113,7 @@ None.
 - Positive: a new crate without a usable licence text shows in the pull request that brings it.
 - Negative / trade-offs: one more tool in the Dev Container, in the gate and in the release. The
   gate takes about 15 seconds of many cores more.
-- Negative / trade-offs: the `NOTICE` grows by about 0.5 MB. An update of Typst, `i_key_sort` or
+- Negative / trade-offs: the `NOTICE` grows by about 0.64 MB. An update of Typst, `i_key_sort` or
   `roughr` has to bring the text the repository carries up to date.
 - Negative / trade-offs: cargo-about lists procedural macros too, which no binary holds.
 - Follow-ups: the citation styles of `hayagriva`, which Typst compiles in, are under CC BY-SA 3.0.
