@@ -3,7 +3,7 @@
 - **Status:** 🟡 proposed
 - **Date:** 2026-12-19
 - **Deciders:** Markus Brigl
-- **Applies to:** `scripts/release.sh`, `.github/workflows/nectar-release.yml`, the configuration of cargo-about, its installation in `.devcontainer/setup.sh` and `.github/workflows/checks.yml`, and every change of the crates the binary compiles in
+- **Applies to:** `scripts/release.sh`, `scripts/host/github/check-release-workflow.sh`, `.github/workflows/nectar-release.yml`, the configuration of cargo-about and the texts under `release/`, its installation in `.devcontainer/setup.sh` and `.github/workflows/checks.yml`, and every change of the crates the binary compiles in
 
 ## Context
 
@@ -51,9 +51,10 @@ append them to the `NOTICE` of that target's archive.
    is.
 4. **Order of licences.** Where a crate offers a choice, Nectar takes Apache-2.0 before any other
    licence. The accepted licences are those of `deny.toml`.
-5. **No placeholder.** A notice must not hold a placeholder for a copyright line. The
-   configuration names the licence file of a crate whose text cargo-about does not find. Where the
-   package holds none, the repository carries the text its authors publish.
+5. **No placeholder.** A notice must not hold a placeholder for a copyright line. Where
+   cargo-about would write one, the configuration names the licence file of the crate. Where the
+   package holds none, the repository carries the text its authors publish, under the version of
+   the crate.
 6. **NOTICE files.** `scripts/release.sh` appends each `NOTICE` a crate ships. The repository
    carries the `NOTICE` of the Typst version it compiles in, since no package of Typst does.
 7. **Refusal.** `scripts/release.sh package` must fail where the notices of its target are missing.
@@ -128,9 +129,10 @@ None.
   `<copyright holders>`, for a crate that is not of this repository;
 - the accepted licences differ from those of `deny.toml`;
 - the notices lack the `NOTICE` file of a crate that ships one;
-- the version of the Typst `NOTICE` in the repository differs from the one in `Cargo.lock`;
-- the version of cargo-about differs between the Dev Container, `checks.yml` and
-  `nectar-release.yml`;
+- the repository carries a text for a crate, or for a version of it, that no target compiles in;
 - `package` accepts a target without its notices.
+
+`scripts/host/github/check-release-workflow.sh` cites this ADR too. It fails where the version of
+cargo-about differs between the Dev Container, `checks.yml` and `nectar-release.yml`.
 
 **Not mechanically decidable:** whether the notices meet each licence in law, which no test reads.
