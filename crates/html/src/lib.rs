@@ -103,6 +103,10 @@ const DEFAULT_STATIC: &[(&str, &[u8])] = &[
         include_bytes!("../theme/static/fonts/IBMPlexMono-SemiBold.woff2"),
     ),
     (
+        "fonts/LICENSE-Apache-2.0.txt",
+        include_bytes!("../theme/static/fonts/LICENSE-Apache-2.0.txt"),
+    ),
+    (
         "fonts/LICENSE-Inter.txt",
         include_bytes!("../theme/static/fonts/LICENSE-Inter.txt"),
     ),

@@ -1,7 +1,7 @@
 The built-in theme bundles these fonts, scripts and images.
 
 Material Icons (static/fonts/MaterialIcons-Regular.ttf), Copyright Google LLC
-Licensed under the Apache License, Version 2.0; see LICENSE-Apache-2.0.txt
+Licensed under the Apache License, Version 2.0; see static/fonts/LICENSE-Apache-2.0.txt
 
 Ubuntu Sans (static/fonts/UbuntuSans-*.woff2), Copyright 2011, 2022, 2023 Canonical Ltd.
 Licensed under the Ubuntu Font Licence 1.0; see static/fonts/LICENCE-UbuntuSans.txt
