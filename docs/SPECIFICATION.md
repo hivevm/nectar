@@ -166,9 +166,10 @@ rediscovered as a rejected alternative in an ADR.
   provides: a local process on the command line, whatever the host offers in WebAssembly. Nectar
   works without them and degrades as G-5 says.
 - The licence is BSD-3-Clause; every dependency and everything bundled, themes, fonts, TextMate
-  grammars and Paged.js among them, carries a compatible licence. The one exception is `giallo`,
-  the highlighter behind the TextMate code engine, under EUPL-1.2: every release archive carries a
-  notice that names it and where its source is.
+  grammars and Paged.js among them, carries a compatible licence. There are two exceptions.
+  `giallo`, the highlighter behind the TextMate code engine, is under EUPL-1.2. The citation styles
+  and locales of the CSL project that Typst compiles in are under CC BY-SA 3.0. Every release
+  archive carries a notice that names both and where their sources are.
 - One maintainer works with one coding agent.
 - Nectar is distributed as binaries in GitHub releases, with SHA-256 checksums; not on crates.io
   and not on npm. A Dev Container Feature that installs these binaries may follow.

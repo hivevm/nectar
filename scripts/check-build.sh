@@ -15,8 +15,8 @@
 #   nothing that cannot run in a browser creeps in, nectar-textmate included, which runs on native
 #   hosts only, and a link error, such as a second getrandom backend, fails it; the target comes
 #   with the toolchain set-up, and the profile wasm-link keeps the build short;
-# - cargo-deny against deny.toml: licences compatible with BSD-3-Clause only, the exception the
-#   specification names aside; the sources of every crate; and none of the technology crates
+# - cargo-deny against deny.toml: licences compatible with BSD-3-Clause only, the exception
+#   deny.toml names aside; the sources of every crate; and none of the technology crates
 #   ARCH-core-owns-its-ports keeps out of the core and the renderers. Advisories
 #   are not part of the gate.
 #

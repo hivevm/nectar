@@ -22,7 +22,8 @@ allow = [
   "Zlib",
 ]
 confidence-threshold = 0.9
-# The one exception the specification names: giallo, behind nectar-textmate, is EUPL-1.2.
+# The specification names two exceptions. This one is giallo, behind nectar-textmate, under EUPL-1.2.
+# The other, the citation styles in hayagriva, no licence field shows (OUT-citation-styles-by-sa).
 exceptions = [
   { crate = "giallo", allow = ["EUPL-1.2"] },
 ]
