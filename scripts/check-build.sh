@@ -50,10 +50,16 @@ step() {
   "$@" || failed+=("$label")
 }
 
+# build_guide — the guide, by the nectar the tests use; scripts/check-epub.sh says why.
+build_guide() {
+  cargo build --quiet --workspace --tests \
+    && target/debug/nectar -C docs/guide build --output "$ROOT/target/guide"
+}
+
 step "Formatting" cargo fmt --all --check
 step "Clippy" cargo clippy --workspace --all-targets -- -D warnings
 step "Tests" cargo test --workspace
-step "Guide build" cargo run --quiet -p nectar -- -C docs/guide build --output "$ROOT/target/guide"
+step "Guide build" build_guide
 step "WebAssembly" cargo build --quiet --profile wasm-link --target wasm32-unknown-unknown \
   -p nectar-wasm-link
 step "Dependencies" cargo deny --all-features check licenses bans sources
