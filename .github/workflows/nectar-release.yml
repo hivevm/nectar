@@ -14,7 +14,28 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  # The notices of the crates every target compiles in, written on Linux for all of them, since
+  # cargo-about has no published binary for every host (OPS-crate-notices-by-cargo-about).
+  notices:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up the Rust toolchain
+        run: rustup toolchain install stable --profile minimal && rustup default stable
+      - uses: taiki-e/install-action@796b71f44efba433c90f3fb578eeb2fc2e0c364c # v2.91.2
+        with:
+          tool: cargo-about@0.9.3
+      - name: Write the notices of the crates
+        run: bash scripts/release.sh notices
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: notices
+          path: target/notices
+
   build:
+    needs: notices
     strategy:
       fail-fast: false
       matrix:
@@ -38,6 +59,10 @@ jobs:
       - name: Set up the Rust toolchain
         shell: bash
         run: rustup toolchain install stable --profile minimal --target ${{ matrix.target }} && rustup default stable
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: notices
+          path: target/notices
       # scripts/release.sh builds and packs, as check-all.sh checks what it packs
       # (NUC-checks-are-bash).
       - name: Build and package
@@ -65,6 +90,7 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: dist
+          pattern: "*-*-*"
           merge-multiple: true
       # One attestation per archive, signed by this workflow; gh attestation verify
       # --signer-workflow hivevm/nectar/.github/workflows/nectar-release.yml checks it.

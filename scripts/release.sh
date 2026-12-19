@@ -17,11 +17,16 @@
 #   writes no archive then; and every font, script and image a crate embeds with include_bytes! or
 #   include_str! is named in the nearest NOTICE, and an archive's NOTICE carries every NOTICE of
 #   the crates, the theme's included, with the licence texts they point to
-#   (Verifies: OPS-release-archives-attested);
+#   (Verifies: OPS-release-archives-attested); cargo-about writes the notices of the crates of all
+#   targets, with no placeholder for a copyright line, under the licences deny.toml allows, and
+#   package refuses a target without its notices (Verifies: OPS-crate-notices-by-cargo-about);
+# - notices writes target/notices/<target>.txt for every target: the notices of the crates its
+#   binary compiles in, which package appends to the NOTICE of the archive. It runs on Linux, where
+#   cargo-about has a published binary, for the targets of every host;
 # - package <target> builds nectar for the Rust target in release mode with the locked versions,
 #   fails for a Linux target whose binary needs a glibc newer than 2.35, and packs the binary,
-#   LICENSE, and the NOTICE files of the crates as one NOTICE that ends with the licence texts
-#   they cite, into
+#   LICENSE, and the NOTICE files of the crates as one NOTICE with the licence texts they cite and
+#   the target's notices of target/notices/, into
 #   nectar-<version>-<target>.tar.gz, or .zip for Windows, the version taken from GITHUB_REF_NAME;
 #   the archive's name goes to GITHUB_ENV as ARCHIVE where that is set, and to stdout;
 # - sums <directory> writes SHA256SUMS of the archives in the directory.
@@ -29,7 +34,7 @@
 # What the workflow itself has to hold, scripts/host/github/check-release-workflow.sh checks.
 #
 # Usage:
-#     scripts/release.sh [package <target> | sums <directory>]
+#     scripts/release.sh [notices | package <target> | sums <directory>]
 # Exit code 0 on success, 1 when a step fails, 2 on an unknown command.
 
 set -euo pipefail
@@ -37,12 +42,16 @@ set -euo pipefail
 # The newest glibc a Linux archive may need: that of ubuntu-22.04, where it is built.
 GLIBC_FLOOR=2.35
 
+# The targets a release has an archive for, as nectar-release.yml builds them.
+TARGETS=(x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu x86_64-apple-darwin
+  aarch64-apple-darwin x86_64-pc-windows-msvc)
+
 # shellcheck source-path=SCRIPTDIR source=lib/bash.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/bash.sh"
 
 # shellcheck source-path=SCRIPTDIR source=lib/root.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/root.sh"
-usage="scripts/release.sh [--root <dir>] [package <target> | sums <directory>]"
+usage="scripts/release.sh [--root <dir>] [notices | package <target> | sums <directory>]"
 enter_root "${BASH_SOURCE[0]}" "$usage" "$@"
 set -- "${ARGS[@]}"
 rest_args "${BASH_SOURCE[0]}" "$usage" 2 "$@"
@@ -57,6 +66,7 @@ check() {
     || { echo "crates/cli/Cargo.toml does not name the package nectar, which the release builds" >&2; errors=1; }
   check_glibc || errors=1
   check_notices || errors=1
+  check_crate_notices || errors=1
   check_installer || errors=1
   ((errors == 0)) || { echo "Release check FAILED." >&2; return 1; }
   echo "Release check passed."
@@ -88,7 +98,7 @@ check_package_floor() {
   local archive=nectar-9.9.9-x86_64-floorcheck-linux-gnu.tar.gz
   work="$(mktemp -d)"
   # shellcheck disable=SC2064 # the paths are fixed now
-  trap "rm -rf '$work' 'target/$target' '$archive'" RETURN
+  trap "rm -rf '$work' 'target/$target' 'target/notices/$target.txt' '$archive'" RETURN
   printf '#!/bin/sh\nmkdir -p "target/%s/release" && echo stand-in > "target/%s/release/nectar"\n' \
     "$target" "$target" > "$work/cargo"
   # shellcheck disable=SC2016 # $NEEDED expands in the stand-in, not here
@@ -99,11 +109,18 @@ check_package_floor() {
     NEEDED="$1" PATH="$work:$PATH" GITHUB_REF_NAME=nectar-v9.9.9 GITHUB_ENV='' \
       bash scripts/release.sh package "$target" 2>&1
   }
+  if out="$(try_package 2.35)" || [[ -e "$archive" ]] || [[ "$out" != *"has no notices"* ]]; then
+    echo "package did not refuse a target without the notices of its crates: $out" >&2; errors=1
+  fi
+  mkdir -p target/notices
+  echo "stand-in notices" > "target/notices/$target.txt"
   if out="$(try_package 2.43)" || [[ -e "$archive" ]] || [[ "$out" != *"needs glibc 2.43"* ]]; then
     echo "package did not refuse a binary that needs glibc 2.43: $out" >&2; errors=1
   fi
   if ! out="$(try_package 2.35)" || [[ ! -e "$archive" ]]; then
     echo "package did not pack a binary that needs glibc 2.35: $out" >&2; errors=1
+  elif ! grep -qx "stand-in notices" <<< "$(tar xzOf "$archive" "${archive%.tar.gz}/NOTICE")"; then
+    echo "the packed NOTICE lacks the notices of the target's crates" >&2; errors=1
   fi
   return "$errors"
 }
@@ -132,7 +149,8 @@ check_installer() {
   mkdir -p "$work/base/nectar-v$version"
   printf '#!/bin/sh\necho "nectar %s"\n' "$version" > "$work/nectar"
   chmod 755 "$work/nectar"
-  archive="$(pack "$target" "$version" "$work/nectar" "$work/base/nectar-v$version")"
+  echo "stand-in notices" > "$work/notices"
+  archive="$(pack "$target" "$version" "$work/nectar" "$work/notices" "$work/base/nectar-v$version")"
   sums "$work/base/nectar-v$version"
   cp "$work/base/nectar-v$version/SHA256SUMS" "$work/SHA256SUMS"
   echo "$version" > "$work/VERSION"
@@ -165,7 +183,7 @@ check_installer() {
   # A valid archive with another binary, under the checksum of the first.
   printf '#!/bin/sh\necho "replaced"\n' > "$work/nectar"
   rm "$work/base/nectar-v$version/$archive"
-  pack "$target" "$version" "$work/nectar" "$work/base/nectar-v$version" > /dev/null
+  pack "$target" "$version" "$work/nectar" "$work/notices" "$work/base/nectar-v$version" > /dev/null
   if out="$(try_install "$target" "$work/altered")" || [[ -e "$work/altered/nectar" ]] \
     || [[ "$out" != *"checksum"* ]]; then
     echo "install-nectar.sh installed an archive altered after its checksum: $out" >&2; errors=1
@@ -301,18 +319,245 @@ check_notices() {
   return "$errors"
 }
 
-# pack <target> <version> <binary> <directory> — packs the binary, LICENSE and the NOTICE of an
-# archive, which carries the licence texts the crates' NOTICEs cite, as nectar-<version>-<target>/
-# into nectar-<version>-<target>.tar.gz, or .zip for Windows, in the directory, and prints the
-# archive's name.
+# crate_notices <file> <target>... — writes the notices of the crates the targets compile in.
+crate_notices() {
+  local out="$1" raw target args=() status=0
+  shift
+  command -v cargo-about > /dev/null 2>&1 \
+    || { echo "cargo-about is not on the PATH; .devcontainer/setup.sh installs it" >&2; return 1; }
+  for target in "$@"; do args+=(--target "$target"); done
+  # Every crate is fetched first, so that cargo-about reads the same texts with and without network.
+  cargo fetch --quiet --locked || return 1
+  raw="$(mktemp)"
+  cargo-about generate --offline --locked --fail -c release/about.toml -m crates/cli/Cargo.toml \
+    "${args[@]}" -o "$raw" release/notices.hbs \
+    && join_notices "$raw" release/crates > "$out" || status=1
+  rm -f "$raw"
+  return "$status"
+}
+
+# join_notices <records> <texts> — the notices from the records release/notices.hbs makes of
+# cargo-about: the crates of each licence text with the text, then each NOTICE a crate ships or
+# <texts>/<crate>-<version>/ holds. A crate without a source is one of this repository and is left
+# out. Where cargo-about found no text and took the standard one of the licence, a copyright line in
+# it is a placeholder, however it is written, but for the one of Unicode, which names its owner, and
+# the one in the appendix of Apache, which shows how to write a notice and is none. A crate with a
+# placeholder takes <texts>/<crate>-<version>/LICENSE instead, and fails without it.
+join_notices() {
+  awk -F '\t' -v texts="$2" '
+    function slurp(file,    line, all, found) {
+      found = 0; all = ""
+      while ((getline line < file) > 0) { found = 1; sub(/\r$/, "", line); all = all line "\n" }
+      close(file)
+      return found ? all : ""
+    }
+    # A text that differs from an earlier one only in blank lines at its ends joins its crates.
+    function block(names, body) {
+      gsub(/^[ \t\n]+|[ \t\n]+$/, "", body)
+      if (!((licence, body) in at)) {
+        at[licence, body] = ++blocks; title[blocks] = licence; texts_of[blocks] = body
+      }
+      names_of[at[licence, body]] = names_of[at[licence, body]] names
+    }
+    function flush(    i, names, own) {
+      if (licence !~ /^Apache/ \
+        && (tolower(text) ~ /[[<{](year|yyyy|owner|full ?name|copyright holders?)[]>}]/ \
+          || (standard && text ~ /(^|\n)Copyright/ && licence !~ /^Unicode/))) {
+        for (i = 1; i <= n; i++) {
+          own = slurp(texts "/" id[i] "/LICENSE")
+          if (own == "") {
+            print id[i] ": its licence text has a placeholder for the copyright line; name its" \
+              " licence file in release/about.toml or add " texts "/" id[i] "/LICENSE" > "/dev/stderr"
+            bad = 1
+          } else block(named[i], own)
+        }
+      } else if (n > 0) {
+        names = ""
+        for (i = 1; i <= n; i++) names = names named[i]
+        block(names, text)
+      }
+      n = 0; text = ""
+    }
+    !intext && /^@@crate / {
+      sub(/^@@crate /, "")
+      if ($3 == "") next
+      n++
+      id[n] = $1 "-" $2
+      named[n] = $1 " " $2 ($4 == "" ? "" : ", " $4) "\n"
+      if (!(id[n] in seen)) {
+        seen[id[n]] = 1; crates[++count] = id[n]
+        dir[count] = $5; sub(/[^\/\\]*$/, "", dir[count])
+      }
+      next
+    }
+    /^@@licence / { flush(); intext = 0; licence = substr($0, 11); next }
+    /^@@(text|standard)$/ { intext = 1; standard = /standard/; next }
+    { sub(/\r$/, ""); text = text $0 "\n" }
+    BEGIN {
+      print "The binary compiles in the Rust crates below, each under the licence it is listed with."
+      print "The source of each is at the address beside it and on https://crates.io."
+    }
+    END {
+      flush()
+      for (i = 1; i <= blocks; i++)
+        printf "\n---- %s ----\n\n%s\n%s\n", title[i], names_of[i], texts_of[i]
+      for (i = 1; i <= count; i++) {
+        own = slurp(dir[i] "NOTICE") slurp(texts "/" crates[i] "/NOTICE")
+        if (own != "") printf "\n---- NOTICE of %s ----\n\n%s", crates[i], own
+      }
+      exit bad
+    }' "$1"
+}
+
+# licences <file> — the licences deny.toml allows or release/about.toml accepts, one per line, those
+# of one crate only as '<crate> <licence>'.
+licences() {
+  awk '
+    /^[[:space:]]*#/ { next }
+    /^\[/ { crate = $0; gsub(/[][]/, "", crate); if (crate == "licenses") crate = "" }
+    /crate = "[^"]+", allow = \[/ {
+      split($0, part, "\""); one = part[2]; rest = $0; sub(/.*allow = \[/, "", rest)
+      while (match(rest, /"[^"]+"/)) {
+        print one " " substr(rest, RSTART + 1, RLENGTH - 2); rest = substr(rest, RSTART + RLENGTH)
+      }
+      next
+    }
+    /^(allow|accepted) = \[/ { list = 1; next }
+    /^\]/ { list = 0 }
+    list && match($0, /"[^"]+"/) {
+      print (crate == "" ? "" : crate " ") substr($0, RSTART + 1, RLENGTH - 2)
+    }' "$1" | LC_ALL=C sort
+}
+
+# noticed <notices> — the crates the notices list under a licence, one <crate>-<version> per line.
+noticed() {
+  awk '
+    /^---- NOTICE of / { exit }
+    /^---- .* ----$/ { state = 1; next }
+    $0 == "" { state = (state == 1 ? 2 : 0); next }
+    state == 2 { sub(/,$/, "", $2); print $1 "-" $2 }' "$1"
+}
+
+# stale_texts <texts> <notices> — each directory of <texts> whose crate and version the notices do
+# not name, one per line.
+stale_texts() {
+  local dir id ids
+  ids="$(noticed "$2")"
+  for dir in "$1"/*/; do
+    id="$(basename "$dir")"
+    grep -qxF -- "$id" <<< "$ids" || echo "$id"
+  done
+}
+
+# missing_notices <notices> <package>... — each crate the notices list without its NOTICE, one per
+# line: one whose package directory holds a NOTICE, and Typst, whose NOTICE no package holds.
+missing_notices() {
+  local written="$1" ids dir id
+  shift
+  ids="$(noticed "$written")"
+  {
+    grep -E '^typst-[0-9]' <<< "$ids" || echo "typst"
+    for dir in "$@"; do
+      id="$(basename "$dir")"
+      if [[ -f "$dir/NOTICE" ]] && grep -qxF -- "$id" <<< "$ids"; then echo "$id"; fi
+    done
+  } | while IFS= read -r id; do
+    grep -qxF -- "---- NOTICE of $id ----" "$written" || echo "$id"
+  done
+}
+
+# check_crate_notices — the rules of join_notices, licences, stale_texts and missing_notices on
+# fixtures, then the notices of the crates of all targets together.
+check_crate_notices() {
+  local work errors=0 out stale missing metadata packages
+  work="$(mktemp -d)"
+  # shellcheck disable=SC2064 # the directory is fixed now
+  trap "rm -rf '$work'" RETURN
+
+  mkdir -p "$work/a" "$work/texts"
+  echo "NOTICE of a" > "$work/a/NOTICE"
+  {
+    printf '@@licence Apache (Apache-2.0)\n@@crate a\t1.0.0\tregistry\thttps://a\t%s/a/Cargo.toml\n' "$work"
+    printf '@@crate own\t1.0.0\t\t\t/own/Cargo.toml\n@@standard\nApache text\nCopyright [yyyy] [name of copyright owner]\n'
+    printf '@@licence MIT (MIT)\n@@crate b\t2.0.0\tregistry\thttps://b\t/b/Cargo.toml\n@@text\n'
+    printf 'Copyright (c) <year> <copyright holders>\n'
+    printf '@@licence MIT (MIT)\n@@crate c\t1.0.0-rc.1\tregistry\thttps://c\t/c/Cargo.toml\n@@text\n'
+    printf '\nCopyright (c) B\n\n'
+  } > "$work/raw"
+  sed -e 's/^Copyright.*/Copyright (C) YEAR by AUTHOR/' -e 's/^@@text$/@@standard/' "$work/raw" \
+    > "$work/raw-standard"
+  sed 's/^Copyright (c).*/Copyright (c) [year] [fullname]/' "$work/raw" > "$work/raw-own"
+  local raw
+  for raw in "$work/raw" "$work/raw-standard" "$work/raw-own"; do
+    if out="$(join_notices "$raw" "$work/texts" 2>&1)" || [[ "$out" != *"b-2.0.0: its licence"* ]]; then
+      echo "join_notices does not refuse a placeholder for a copyright line: $out" >&2; errors=1
+    fi
+  done
+  mkdir -p "$work/texts/b-2.0.0" "$work/texts/b-1.0.0" "$work/texts/c-1.0.0-rc.1"
+  echo "Copyright (c) B" > "$work/texts/b-2.0.0/LICENSE"
+  echo "NOTICE of b" > "$work/texts/b-2.0.0/NOTICE"
+  if ! join_notices "$work/raw" "$work/texts" > "$work/out" || grep -q '<year>\|^own ' "$work/out" \
+    || [[ "$(grep -cxE 'a 1\.0\.0, https://a|Apache text|b 2\.0\.0, https://b|c 1\.0\.0-rc\.1, https://c|Copyright \(c\) B|NOTICE of [ab]' \
+      "$work/out")" != 7 ]]; then
+    echo "join_notices does not carry each crate, text and NOTICE once:" >&2
+    cat "$work/out" >&2; errors=1
+  fi
+  [[ "$(stale_texts "$work/texts" "$work/out")" == b-1.0.0 ]] \
+    || { echo "stale_texts does not name a text of a version no target compiles in" >&2; errors=1; }
+  mkdir -p "$work/packages/a-1.0.0" "$work/packages/c-1.0.0-rc.1" "$work/packages/d-1.0.0"
+  touch "$work/packages"/{a-1.0.0,c-1.0.0-rc.1,d-1.0.0}/NOTICE
+  [[ "$(missing_notices "$work/out" "$work/packages"/*)" == $'typst\nc-1.0.0-rc.1' ]] \
+    || { echo "missing_notices does not name Typst and the crate whose NOTICE is missing" >&2; errors=1; }
+  [[ "$(licences release/about.toml | grep -c .)" -gt 1 ]] \
+    || { echo "licences reads none from release/about.toml" >&2; errors=1; }
+  if ! out="$(diff <(licences deny.toml) <(licences release/about.toml))"; then
+    echo "deny.toml (<) and release/about.toml (>) differ in the licences they allow:" >&2
+    echo "$out" >&2; errors=1
+  fi
+
+  if crate_notices "$work/all" "${TARGETS[@]}"; then
+    stale="$(stale_texts release/crates "$work/all")"
+    [[ -z "$stale" ]] \
+      || { echo "release/crates holds texts of crates no target compiles in: $stale" >&2; errors=1; }
+    # The packages themselves say which NOTICE files there are, not the records of cargo-about.
+    metadata="$(cargo metadata --offline --locked --format-version 1)" || errors=1
+    mapfile -t packages < <(grep -oE '"manifest_path":"[^"]+"' <<< "$metadata" \
+      | sed -E 's/.*:"(.*)\/Cargo\.toml"$/\1/')
+    missing="$(missing_notices "$work/all" "${packages[@]}")"
+    [[ -z "$missing" ]] \
+      || { echo "the notices lack the NOTICE of: ${missing//$'\n'/, }" >&2; errors=1; }
+  else
+    errors=1
+  fi
+  return "$errors"
+}
+
+# write_notices — target/notices/<target>.txt for every target. One that fails leaves no file, which
+# package would take for whole.
+write_notices() {
+  local target
+  mkdir -p target/notices
+  for target in "${TARGETS[@]}"; do
+    rm -f "target/notices/$target.txt"
+    crate_notices "target/notices/$target.partial" "$target"
+    mv "target/notices/$target.partial" "target/notices/$target.txt"
+    echo "target/notices/$target.txt"
+  done
+}
+
+# pack <target> <version> <binary> <crates notice> <directory> — packs the binary, LICENSE and the
+# NOTICE of an archive, which carries the licence texts the crates' NOTICEs cite and then the notices
+# of the crates compiled in, as nectar-<version>-<target>/ into nectar-<version>-<target>.tar.gz, or
+# .zip for Windows, in the directory, and prints the archive's name.
 pack() {
-  local target="$1" version="$2" binary="$3" dir="$4" name archive stage
+  local target="$1" version="$2" binary="$3" crates_notice="$4" dir="$5" name archive stage
   name="nectar-$version-$target"
   stage="$(mktemp -d)"
   mkdir "$stage/$name"
   cp LICENSE "$stage/$name/"
   # A command substitution runs pack without set -e, so a refusal returns by hand.
   archive_notice crates "$stage/$name/NOTICE" || { rm -rf "$stage"; return 1; }
+  { echo; cat "$crates_notice"; } >> "$stage/$name/NOTICE" || { rm -rf "$stage"; return 1; }
   if [[ "$target" == *windows* ]]; then
     cp "$binary" "$stage/$name/nectar.exe"
     archive="$name.zip"
@@ -344,6 +589,9 @@ sums() {
 # package <target> — the archive of one target.
 package() {
   local target="$1" ref="${GITHUB_REF_NAME:?the tag nectar-v* names the version}" binary archive
+  local crates_notice="target/notices/$target.txt"
+  [[ -s "$crates_notice" ]] \
+    || { echo "$target has no notices of its crates: scripts/release.sh notices writes $crates_notice" >&2; return 1; }
   cargo build --release --locked -p nectar --target "$target"
   binary="target/$target/release/nectar"
   [[ "$target" == *windows* ]] && binary="$binary.exe"
@@ -354,14 +602,15 @@ package() {
     glibc_within_floor "${needed:-0}" \
       || { echo "$binary needs glibc $needed, newer than the floor $GLIBC_FLOOR" >&2; return 1; }
   fi
-  archive="$(pack "$target" "${ref#nectar-v}" "$binary" .)"
+  archive="$(pack "$target" "${ref#nectar-v}" "$binary" "$crates_notice" .)"
   [[ -n "${GITHUB_ENV:-}" ]] && echo "ARCHIVE=$archive" >> "$GITHUB_ENV"
   echo "$archive"
 }
 
 case "${1:-}" in
   "") check ;;
+  notices) [[ $# -eq 1 ]] || { echo "usage: $0 notices" >&2; exit 2; }; write_notices ;;
   package) [[ $# -eq 2 ]] || { echo "usage: $0 package <target>" >&2; exit 2; }; package "$2" ;;
   sums) [[ $# -eq 2 ]] || { echo "usage: $0 sums <directory>" >&2; exit 2; }; sums "$2" ;;
-  *) echo "usage: $0 [package <target> | sums <directory>]" >&2; exit 2 ;;
+  *) echo "usage: $0 [notices | package <target> | sums <directory>]" >&2; exit 2 ;;
 esac

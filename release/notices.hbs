@@ -1,0 +1,8 @@
+{{#each licenses}}
+@@licence {{{name}}} ({{{id}}})
+{{#each used_by}}
+@@crate {{{crate.name}}}	{{{crate.version}}}	{{{crate.source}}}	{{{crate.repository}}}	{{{crate.manifest_path}}}
+{{/each}}
+@@{{#if source_path}}text{{else}}standard{{/if}}
+{{{text}}}
+{{/each}}
