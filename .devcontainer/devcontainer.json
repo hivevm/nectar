@@ -24,8 +24,9 @@
 
   // A fresh, world-writable /tmp at run time. Under Podman, the build steps that install the
   // Features bind-mount their sources under /tmp, and buildah commits /tmp as root-owned 0755;
-  // VS Code then fails to attach because the remote user cannot create /tmp/.X11-unix.
-  "runArgs": ["--tmpfs", "/tmp:mode=1777"],
+  // VS Code then fails to attach because the remote user cannot create /tmp/.X11-unix. `exec`,
+  // since Docker mounts a tmpfs noexec and the self-tests start the stand-ins they write there.
+  "runArgs": ["--tmpfs", "/tmp:mode=1777,exec"],
 
   "shutdownAction": "stopContainer",
 
