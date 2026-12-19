@@ -26,8 +26,8 @@ name: Checks
 # self-tests (NUC-checks-are-bash §7).
 #
 # The job sets up Nectar's toolchain before the runner: Rust with the WebAssembly target, strace,
-# Graphviz, and cargo-deny, and the cache of EPUBCheck, which scripts/check-epub.sh pins by version
-# and checksum (G-13). macOS and Windows build in platforms.yml, which gates nothing
+# Graphviz, cargo-deny, and cargo-about, and the cache of EPUBCheck, which scripts/check-epub.sh pins
+# by version and checksum (G-13). macOS and Windows build in platforms.yml, which gates nothing
 # (OPS-linux-gates-platforms-report).
 #
 # The job is bounded by a timeout — a hung step would otherwise occupy a runner until the
@@ -102,7 +102,7 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - uses: taiki-e/install-action@796b71f44efba433c90f3fb578eeb2fc2e0c364c # v2.91.2
         with:
-          tool: cargo-deny@0.20.2
+          tool: cargo-deny@0.20.2,cargo-about@0.9.3
       # GitHub's release downloads fail for long stretches; a job that passed once needs none. The
       # script holds the archive to its checksum either way. After rust-cache, so that this saves
       # before rust-cache cleans target/.

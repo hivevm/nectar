@@ -1,0 +1,43 @@
+# cargo-about configuration: the licences Nectar takes the crates under, for the NOTICE of the
+# release archives (OPS-crate-notices-by-cargo-about). scripts/release.sh runs it, and fails where
+# the licences differ from those deny.toml allows.
+
+# In order of preference. Where a crate ships no text, cargo-about takes the standard one. So
+# Apache-2.0 comes first and CC0-1.0 before 0BSD: neither has a copyright notice to fill in, only the
+# appendix of Apache-2.0 shows how to write one.
+accepted = [
+  "Apache-2.0",
+  "MIT",
+  "BSD-3-Clause",
+  "BSD-2-Clause",
+  "ISC",
+  "Zlib",
+  "CC0-1.0",
+  "0BSD",
+  "BSL-1.0",
+  "Unicode-3.0",
+  "Unicode-DFS-2016",
+  "CDLA-Permissive-2.0",
+  "Unlicense",
+  "Apache-2.0 WITH LLVM-exception",
+]
+ignore-build-dependencies = true
+ignore-dev-dependencies = true
+
+[giallo]
+accepted = [
+  "EUPL-1.2",
+]
+
+# Licence files cargo-about does not recognize. An update that changes one fails the checksum.
+[comrak.clarify]
+license = "BSD-2-Clause"
+[[comrak.clarify.files]]
+path = "COPYING"
+checksum = "27293e2353ce5d83e07331ffc423051908b062787d148193b8927d50d9873bd5"
+
+[libm.clarify]
+license = "MIT"
+[[libm.clarify.files]]
+path = "LICENSE.txt"
+checksum = "3823dda7cf046602f4b4e77ec8e227863dc4736037cc85bb33d9f19febe16bb7"
