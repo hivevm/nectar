@@ -96,7 +96,8 @@ fn render_document(
             }
         }
     };
-    let cover_image = image(settings.cover_image.as_deref(), output);
+    let cover_image = settings.cover_image.as_deref().filter(|_| settings.cover);
+    let cover_image = image(cover_image, output);
     let watermark = image(settings.watermark.as_deref(), output);
 
     let site_title = if ctx.config.title.is_empty() {
@@ -133,8 +134,8 @@ fn render_document(
                 }
             }
         }
-        let images: Vec<String> = files.keys().cloned().collect();
         files.extend(std::mem::take(&mut typesetter.files));
+        let images: Vec<String> = files.keys().cloned().collect();
 
         let world = DocumentWorld::new(std::mem::take(&mut typesetter.out), files);
         let errors = match typeset(&world) {

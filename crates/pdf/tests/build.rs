@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use nectar_core::model::{HighlightedCode, Token, TokenStyle};
+use nectar_core::model::{Graphic, HighlightedCode, Token, TokenStyle};
 use nectar_core::{CodeEngine, EngineError, EngineOutput, MemoryFiles, Project, Severity};
 use nectar_pdf::PdfRenderer;
 
@@ -191,6 +191,80 @@ fn an_image_the_pdf_cannot_embed_is_a_warning_and_shows_its_text() {
     assert!(
         pdf.expect("a PDF") == text_only.expect("a PDF"),
         "each image gives way to its text, and the good one stays"
+    );
+}
+
+// Verifies: G-4
+#[test]
+fn a_warning_names_its_own_line_in_and_after_a_footnote() {
+    let root = &MemoryFiles::new();
+    write(root, "nectar.toml", b"[[document]]\nsource = \"main.md\"\n");
+    write(root, "old.bmp", b"BM");
+    let (_, diagnostics) = pdf_of(
+        root,
+        "# Manual\n\nText[^n] then ![after](old.bmp) and [a [ref]][r].\n\n[r]: <>\n\n[^n]: Note ![in](old.bmp) and [e]().\n\n    - item ![li](old.bmp)\n",
+    );
+    let mut lines: Vec<usize> = diagnostics.iter().map(|d| d.2).collect();
+    lines.sort_unstable();
+    lines.dedup();
+    assert_eq!(lines, [3, 7, 9], "{diagnostics:?}");
+    let after = diagnostics
+        .iter()
+        .filter(|d| d.2 == 3 && d.3.contains("old.bmp"));
+    assert_eq!(after.count(), 1, "{diagnostics:?}");
+}
+
+/// Draws every `linked` block as an SVG that links an image, as Graphviz does.
+struct Linked;
+
+impl CodeEngine for Linked {
+    fn name(&self) -> &str {
+        "linked"
+    }
+
+    fn supports(&self, language: &str) -> bool {
+        language == "linked"
+    }
+
+    fn render(&self, language: &str, code: &str) -> Result<EngineOutput, EngineError> {
+        Ok(EngineOutput::Graphic(Graphic {
+            language: language.to_string(),
+            svg: r#"<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"><image href="good.png" width="9" height="9"/></svg>"#.to_string(),
+            alt: String::new(),
+            code: code.to_string(),
+        }))
+    }
+}
+
+// Verifies: G-4
+#[test]
+fn a_diagram_the_pdf_cannot_embed_is_a_warning_and_stays_code() {
+    let root = &MemoryFiles::new();
+    write(root, "nectar.toml", b"[[document]]\nsource = \"main.md\"\n");
+    write(root, "main.md", b"# Manual\n\n```linked\na -> b\n```\n");
+    let build = |engine: Option<Linked>| {
+        let mut project = Project::load(Box::new(root.clone())).unwrap();
+        if let Some(engine) = engine {
+            project.add_engine(Box::new(engine));
+        }
+        project.build(&[&PdfRenderer])
+    };
+    let drawn = build(Some(Linked));
+    let [warning] = drawn.diagnostics.as_slice() else {
+        panic!("{:?}", drawn.diagnostics);
+    };
+    assert_eq!(warning.severity, Severity::Warning);
+    assert_eq!(
+        warning.origin.as_ref().map(|o| o.line),
+        Some(3),
+        "{warning:?}"
+    );
+    assert!(warning.message.contains("linked"), "{warning:?}");
+
+    let pdf = Path::new("print/main.pdf");
+    assert!(
+        drawn.files[pdf] == build(None).files[pdf],
+        "the block is shown as plain code"
     );
 }
 

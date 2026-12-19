@@ -118,7 +118,7 @@ pub(crate) struct Typesetter<'a> {
     pub out: String,
     document: &'a Document,
     settings: &'a PrintSettings,
-    /// Images Typst cannot embed, by absolute virtual path, with the reason.
+    /// Images and diagrams Typst cannot embed, by absolute virtual path, with the reason.
     refused: &'a HashMap<String, String>,
     /// Heading and chapter ids to Typst labels.
     labels: HashMap<String, String>,
@@ -324,13 +324,7 @@ impl<'a> Typesetter<'a> {
             // A thematic break starts a new page in print, as the documents written for the
             // former Gradle plugin expect; the website shows a rule.
             BlockKind::ThematicBreak => self.out.push_str("#pagebreak(weak: true)\n"),
-            BlockKind::Code(code) => {
-                let _ = write!(
-                    self.out,
-                    "#block(width: 100%, inset: 8pt, radius: 3pt, fill: luma(248), stroke: 0.5pt + luma(225), raw(block: true, {}));",
-                    string_lines(&code.code)
-                );
-            }
+            BlockKind::Code(code) => self.code(&code.code),
             BlockKind::HighlightedCode(code) => self.highlighted(code),
             BlockKind::Graphic(graphic) => self.graphic(graphic),
             BlockKind::Figure(caption, inner) => {
@@ -462,11 +456,27 @@ impl<'a> Typesetter<'a> {
         );
     }
 
-    /// A diagram: as wide as it is, but never wider than the column.
+    fn code(&mut self, code: &str) {
+        let _ = write!(
+            self.out,
+            "#block(width: 100%, inset: 8pt, radius: 3pt, fill: luma(248), stroke: 0.5pt + luma(225), raw(block: true, {}));",
+            string_lines(code)
+        );
+    }
+
+    /// A diagram: as wide as it is, but never wider than the column. One that Typst cannot embed
+    /// stays code.
     fn graphic(&mut self, graphic: &Graphic) {
         let mut hasher = DefaultHasher::new();
         graphic.svg.hash(&mut hasher);
         let path = format!("/_graphics/{:016x}.svg", hasher.finish());
+        if let Some(reason) = self.refused.get(&path) {
+            self.left_out(&format!(
+                "the `{}` diagram is not embedded in the PDF: {reason}",
+                graphic.language
+            ));
+            return self.code(&graphic.code);
+        }
         self.files
             .insert(path.clone(), graphic.svg.as_bytes().to_vec());
         let path = string(&path);
@@ -590,15 +600,18 @@ impl<'a> Typesetter<'a> {
     }
 
     fn note(&mut self, note: &Footnote) {
+        let reference = self.origin.clone();
         for (index, block) in note.blocks.iter().enumerate() {
             if index > 0 {
                 self.out.push_str("#\" \";");
             }
+            self.origin = block.origin.clone();
             match &block.kind {
                 BlockKind::Paragraph(inlines) => self.inlines(inlines),
                 _ => self.block(block, false),
             }
         }
+        self.origin = reference;
     }
 
     /// The URL of a link as a Typst string; `None`, with a warning, when Typst refuses it.
