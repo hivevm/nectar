@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
 #
-# Builds, tests and lints Nectar (OPS-cargo-clippy-deny-toolchain).
+# Builds, tests and lints Nectar (OPS-linux-gates-platforms-report).
 #
 # The one script behind the Build, Test & Run section of README.md: scripts/check-all.sh runs it
-# before a push, and the build job of .github/workflows/checks.yml runs it on Linux, macOS and
-# Windows after setting up the toolchain. Every step runs even after an earlier one fails, so a
-# single run reports everything that is wrong.
+# before a push, in CI too, and .github/workflows/platforms.yml runs it on macOS and Windows. Every
+# step runs even after an earlier one fails, so a single run reports everything that is wrong.
 #
 # - rustfmt and Clippy, with every warning denied, rustc's dead_code lint among them;
 # - the tests of the workspace, but the timed ones, which scripts/check-timed.sh runs alone;

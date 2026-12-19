@@ -4,9 +4,9 @@
 # another, and at least one of them. A bound in milliseconds, such as Q-4's rebuild in under
 # 200 ms, holds only on a machine that runs nothing else beside the test: the parallel tests of
 # scripts/check-build.sh and the other checks of scripts/check-all.sh decide the timing as much as
-# the code. So check-all.sh starts this script only once every other check has finished, and the
-# build job of .github/workflows/checks.yml runs it after scripts/check-build.sh
-# (OPS-cargo-clippy-deny-toolchain).
+# the code. So check-all.sh starts this script only once every other check has finished, and
+# .github/workflows/platforms.yml runs it after scripts/check-build.sh
+# (OPS-linux-gates-platforms-report).
 #
 # Needs cargo on PATH, as scripts/check-build.sh does.
 #

@@ -1,26 +1,37 @@
 name: Checks
 
-# Enforces the repository's rules as CI. Pure bash + coreutils, except the jobs named below
-# (ShellCheck, used by the shell job, ships preinstalled on the GitHub-hosted runner image).
-# scripts/check-all.sh is the local equivalent; the rule docs/check-lists of
-# scripts/check-docs.sh holds its list, the jobs of this workflow, and the required checks
-# named in CONTRIBUTING.md together. Each job runs a check after its own self-test, and each
-# script's header says what it checks and which ADR it holds.
+# Enforces the repository's rules as CI, in one job that calls scripts/check-all.sh, the same
+# runner the git hooks run locally (NUC-host-is-an-adapter §4). The runner holds the one list of
+# checks, sensors, and self-tests; the rule github/check-lists of
+# scripts/host/github/check-github.sh holds that each job of a workflow calls it and runs no script
+# itself, and that the required checks named in CONTRIBUTING.md name this job. On a pull request
+# that changes a path under scripts/, .agents/skills/, or .githooks/, and on main, the runner
+# runs every self-test; on any other pull request it runs a self-test by its inputs
+# (NUC-checks-are-bash §6). It shows all each check and sensor printed, with --verbose, for the
+# reviewer. Each script's header says what it checks
+# and which ADR it holds.
 #
-# The sensors report for the reviewer and fail on nothing they count, except the plain rules,
-# which this workflow runs with --require, and the action references once a project runs that
-# sensor with --require; their self-tests fail like any check's. The sensors job checks out the
-# full history because five sensors read it. The review binding sensor runs in
-# review-binding.yml, the repository settings sensor on a human's instruction
-# (NUC-checks-are-bash §7); this workflow runs the self-test of each.
+# ShellCheck, which the shell lint needs, ships preinstalled on the GitHub-hosted runner image. The
+# git hooks hand their work to nuc, and the runner runs the self-test of the hooks, so the job
+# installs nuc first from a release, held to the checksum below (NUC-hooks-run-nuc §4). The Action
+# of hivevm/nuc-tools installs nothing at a commit SHA, the one form SEC-actions-pinned-by-sha
+# allows.
 #
-# The build, test, and lint job runs scripts/check-build.sh on Linux, macOS and Windows
-# (OPS-cargo-clippy-deny-toolchain); it installs the stable Rust toolchain and cargo-deny. The epub
-# job installs the same toolchain and Graphviz, and its script fetches EPUBCheck, pinned by version
-# and checksum (G-13).
+# On a pull request the runner gets its range with --ci: the branch it goes into, its base, and
+# its head. The tests-kept, binding ADRs, plain rules, and review binding sensors read it, and the
+# fixups check fails a pull request into main that carries a fixup commit. The review binding
+# sensor reads the hand-off commit at the head (AGENTS.md, section 5) and reports for the reviewer.
+# A push to main, the weekly run, and a run started by hand name no pull request, and the runner
+# reads as it does locally. The scripts that run on a human's instruction run here only as their
+# self-tests (NUC-checks-are-bash §7).
 #
-# Every job is bounded by a timeout — a hung step would otherwise occupy a runner until the
-# platform's own six-hour limit — and every checkout runs with 'persist-credentials: false': the
+# The job sets up Nectar's toolchain before the runner: Rust with the WebAssembly target, strace,
+# Graphviz, and cargo-deny, and the cache of EPUBCheck, which scripts/check-epub.sh pins by version
+# and checksum (G-13). macOS and Windows build in platforms.yml, which gates nothing
+# (OPS-linux-gates-platforms-report).
+#
+# The job is bounded by a timeout — a hung step would otherwise occupy a runner until the
+# platform's own six-hour limit — and the checkout runs with 'persist-credentials: false': the
 # workflow token is needed to fetch the code, not afterwards, and leaving it in .git/config makes
 # it readable to every later step and to anything they invoke.
 
@@ -50,193 +61,48 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  docs:
+  checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 60
+    env:
+      CARGO_TERM_COLOR: always
     steps:
       # Submodules are checked out because the link check resolves relative targets against the
       # working tree: a documentation link into a submodule would otherwise break in CI while
       # working locally. Their *contents* are never read — check-docs.sh enumerates via
       # `git ls-files`, which lists a submodule as one gitlink entry, not as its files. The whole
-      # history is fetched: the rule docs/adr-identifiers reads the identifiers of deleted ADRs
-      # off it, and the rule docs/template-release the release line at the merge base with main.
+      # history is fetched: the sensors and the fixups check read the commits of the range, the
+      # rule docs/adr-identifiers the identifiers of deleted ADRs, and the rule
+      # docs/template-release the release line at the merge base with main.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           submodules: recursive
           fetch-depth: 0
-      # The check's own tests run first: a check that is wrong passes nothing worth trusting.
-      - name: Self-test the documentation checks
-        run: bash scripts/test-check-docs.sh
-      - name: Check documentation consistency
-        run: bash scripts/check-docs.sh
-      - name: Self-test the map script of the normalize skill
-        run: bash scripts/test-normalize-remap.sh
-      - name: Self-test the readiness script of the pull request into main
-        run: bash scripts/test-ready-for-main.sh
-      - name: Self-test the drop script of a merged branch
-        run: bash scripts/test-drop-merged-branch.sh
-
-  traceability:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      # The check's own tests run first: a check that is wrong passes nothing worth trusting.
-      - name: Self-test the traceability check
-        run: bash scripts/test-check-traceability.sh
-      - name: Check that accepted decisions and criteria are verified by tests
-        run: bash scripts/check-traceability.sh
-
-  devcontainer:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      # The check's own tests run first: a check that is wrong passes nothing worth trusting.
-      - name: Self-test the Dev Container check
-        run: bash scripts/test-check-devcontainer.sh
-      - name: Check that the Dev Container keeps the host engine out of reach
-        run: bash scripts/check-devcontainer.sh
-
-  sensors:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      # The sensor's own tests run first: a sensor that is wrong reports nothing worth reading.
-      - name: Self-test the tests-kept sensor
-        run: bash scripts/test-sensor-tests-kept.sh
-      # The base is the pull request's base branch, or the previous tip on a push to main.
-      - name: Report test files deleted and skip markers added since the base
-        run: bash scripts/sensor-tests-kept.sh "$BASE"
+      - name: Install nuc, which the git hooks hand their work to
+        # The version is at least the 'minimum' of nuc.toml and moves with it.
         env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-      - name: Self-test the binding ADRs sensor
-        run: bash scripts/test-sensor-binding-adrs.sh
-      - name: Report the ADRs in force whose Applies to names a path the change touches
-        run: bash scripts/sensor-binding-adrs.sh "$BASE"
-        env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-      - name: Self-test the plain rules sensor
-        run: bash scripts/test-sensor-plain-rules.sh
-      - name: Check the rules the change adds to a project ADR, and report the rest
-        run: bash scripts/sensor-plain-rules.sh --require "$BASE"
-        env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-      - name: Self-test the revision-due sensor
-        run: bash scripts/test-sensor-revision-due.sh
-      - name: Report the changes since the last design revision
-        run: bash scripts/sensor-revision-due.sh
-      - name: Self-test the plan frontier sensor
-        run: bash scripts/test-sensor-plan-frontier.sh
-      - name: Report the tickets that may be claimed, the claimed, and the blocked
-        run: bash scripts/sensor-plan-frontier.sh
-      - name: Self-test the backlog sensor
-        run: bash scripts/test-sensor-backlog.sh
-      - name: Report the backlog entries on main and on unmerged local branches
-        run: bash scripts/sensor-backlog.sh
-      - name: Self-test the action references sensor
-        run: bash scripts/test-sensor-action-refs.sh
-      # Verifies: SEC-actions-pinned-by-sha — every action by its full commit SHA, kept current by
-      # Dependabot.
-      - name: Check that every action is referenced by its full commit SHA
-        run: bash scripts/sensor-action-refs.sh --require sha
-      - name: Self-test the review binding sensor
-        run: bash scripts/test-sensor-review-binding.sh
-      # The repository settings sensor itself runs on a human's instruction
-      # (NUC-checks-are-bash §7).
-      - name: Self-test the repository settings sensor
-        run: bash scripts/test-sensor-repo-settings.sh
-      # The work measures sensor itself runs on a human's instruction (NUC-checks-are-bash §7).
-      - name: Self-test the work measures sensor
-        run: bash scripts/test-sensor-work-measures.sh
-      # The release notes sensor itself runs on a human's instruction (NUC-checks-are-bash §7).
-      - name: Self-test the release notes sensor
-        run: bash scripts/test-sensor-release-notes.sh
-      # The red commits sensor itself runs on a human's instruction, for its cost.
-      - name: Self-test the red commits sensor
-        run: bash scripts/test-sensor-red-commits.sh
-
-  shell:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Self-test the check runner
-        run: bash scripts/test-check-all.sh
-      - name: Self-test the git hooks
-        run: bash scripts/test-git-hooks.sh
-      - name: Self-test the shell lint
-        run: bash scripts/test-check-shell.sh
-      - name: Lint shell scripts with ShellCheck
-        run: bash scripts/check-shell.sh
-
-  build:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
-    env:
-      CARGO_TERM_COLOR: always
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      # rustup ships with the runner images; the toolchain is the latest stable (specification,
+          NUC_VERSION: 0.2.2
+          NUC_SHA256: 8d9dc830f1650ce8e554fcb368fae85df2d275bf824e739ace8555c4b16a589a
+        run: |
+          download="$(mktemp)"
+          curl -fsSL --retry 3 -o "$download" \
+            "https://github.com/hivevm/nuc-tools/releases/download/v${NUC_VERSION}/nuc-x86_64-unknown-linux-musl"
+          echo "$NUC_SHA256  $download" | sha256sum -c -
+          sudo install -m 755 "$download" /usr/local/bin/nuc
+          nuc --version
+      # rustup ships with the runner image; the toolchain is the latest stable (specification,
       # Constraints), with the WebAssembly target that G-8 is checked against.
       - name: Set up the Rust toolchain
-        shell: bash
         run: rustup toolchain install stable --profile minimal -c rustfmt,clippy -t wasm32-unknown-unknown && rustup default stable
-      # The Q-5 test traces a build with strace on Linux and fails without it.
-      - name: Install strace
-        if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y strace
-      # The scripts stop below bash 4.4 (NUC-checks-are-bash §1), and macOS ships bash 3.2: a
-      # current bash from Homebrew comes first on the runner's PATH.
-      - name: Install a current bash
-        if: runner.os == 'macOS'
-        run: brew install bash
+      # The Q-5 test traces a build with strace on Linux and fails without it. The EPUB holds what a
+      # program draws: Graphviz serves the `dot` blocks of the guide.
+      - name: Install strace and Graphviz
+        run: sudo apt-get update && sudo apt-get install -y strace graphviz
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - uses: taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39 # v2.90.3
         with:
           tool: cargo-deny@0.20.2
-      - name: Build, test and lint Nectar
-        shell: bash
-        run: bash scripts/check-build.sh
-      # After the parallel tests, alone, also when they failed: scripts/check-timed.sh says why.
-      - name: Run the timed tests
-        if: ${{ !cancelled() }}
-        shell: bash
-        run: bash scripts/check-timed.sh
-
-  # Verifies: G-13 — EPUBCheck, a Java program pinned by the script, judges the EPUBs from outside.
-  epub:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    env:
-      CARGO_TERM_COLOR: always
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Set up the Rust toolchain
-        run: rustup toolchain install stable --profile minimal && rustup default stable
-      # The EPUB holds what a program draws: Graphviz serves the `dot` blocks of the guide.
-      - name: Install Graphviz
-        run: sudo apt-get update && sudo apt-get install -y graphviz
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       # GitHub's release downloads fail for long stretches; a job that passed once needs none. The
       # script holds the archive to its checksum either way. After rust-cache, so that this saves
       # before rust-cache cleans target/.
@@ -247,5 +113,12 @@ jobs:
       # The runner image brings Java, which EPUBCheck needs; this step fails clearly if it stops.
       - name: Show the Java runtime
         run: java -version
-      - name: Check the EPUBs with EPUBCheck
-        run: bash scripts/check-epub.sh
+      # The checkout of a pull request is the merge of its head into the target, which the
+      # sensors read as their head; the review binding sensor and the fixups check read the
+      # pull request's own head.
+      - name: Run the checks, the sensors, and the self-tests
+        run: bash scripts/check-all.sh --verbose --ci "$INTO" "$BASE" "$HEAD_SHA"
+        env:
+          INTO: ${{ github.base_ref }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}

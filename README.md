@@ -29,8 +29,10 @@ vocabulary in [`docs/GLOSSARY.md`](docs/GLOSSARY.md).
   [Dev Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers)
   extension, or any DevContainer-compatible IDE
 - Docker / Podman (rootless) available on the host
-- Outside the Dev Container: bash 4.4 or later for the checks, 3.2 for the git hooks
-  ([NUC-checks-are-bash §1](docs/adr/NUC-checks-are-bash.md)); macOS ships 3.2
+- Outside the Dev Container: bash 4.4 or later for the checks
+  ([NUC-checks-are-bash §1](docs/adr/NUC-checks-are-bash.md)), which macOS does not ship, and
+  [`nuc`](https://github.com/hivevm/nuc-tools/releases) for the git hooks
+  ([NUC-hooks-run-nuc](docs/adr/NUC-hooks-run-nuc.md))
 
 ## Getting Started
 
@@ -50,8 +52,8 @@ The Dev Container brings Rust with the `wasm32-unknown-unknown` target, cargo-de
 PlantUML, with Java 21 as the runtime of PlantUML and of EPUBCheck, which `scripts/check-epub.sh`
 fetches, and strace, under which a test traces a build on Linux. The commands run from the
 repository root; `scripts/check-build.sh` runs build, test and lint in one go, and
-`scripts/check-timed.sh` the timed tests after it, alone, as the pre-push hook and the `build` job
-of CI do ([OPS-cargo-clippy-deny-toolchain](docs/adr/OPS-cargo-clippy-deny-toolchain.md)):
+`scripts/check-timed.sh` the timed tests after it, alone, as the pre-push hook and CI do
+([OPS-linux-gates-platforms-report](docs/adr/OPS-linux-gates-platforms-report.md)):
 
 - **Build:** `cargo build --workspace`
 - **Test:** `cargo test --workspace`, then `cargo run -p nectar -- -C docs/guide build`,
@@ -66,8 +68,10 @@ of CI do ([OPS-cargo-clippy-deny-toolchain](docs/adr/OPS-cargo-clippy-deny-toolc
   `scripts/check-all.sh`
 - **Run:** `cargo run -p nectar -- -C docs/guide serve`, then open http://127.0.0.1:1313/
 
-The `build` job of [CI](.github/workflows/checks.yml) runs `scripts/check-build.sh` and then
-`scripts/check-timed.sh` on Linux, macOS and Windows. A release of Nectar is a tag
+The `checks` job of [CI](.github/workflows/checks.yml) runs all of `scripts/check-all.sh` on Linux
+and gates a merge. [Another workflow](.github/workflows/platforms.yml) runs
+`scripts/check-build.sh` and then `scripts/check-timed.sh` on macOS and Windows; it gates nothing,
+so its result is read before a merge. A release of Nectar is a tag
 `nectar-vX.Y.Z`: the [release workflow](.github/workflows/nectar-release.yml) builds `nectar` for
 Linux (x86-64, ARM), macOS (x86-64, ARM) and Windows (x86-64) and attaches the archives, with
 the notices of the crates and their `SHA256SUMS`, to a GitHub release of that tag.
@@ -105,7 +109,7 @@ the print view, themes and every key of `nectar.toml` are described in the
 
 ## Template
 
-- **Template release:** v0.11.0 — the release of [NUC](https://github.com/hivevm/nuc) this
+- **Template release:** v0.13.3 — the release of [NUC](https://github.com/hivevm/nuc) this
   repository carries; a project moves the line when it takes up a later one
   ([NUC-releases-are-semver-tags §5](docs/adr/NUC-releases-are-semver-tags.md)).
 

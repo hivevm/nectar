@@ -74,4 +74,7 @@ jobs:
       - name: Publish with checksums
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bash scripts/release.sh publish dist
+        run: |
+          bash scripts/release.sh sums dist
+          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" \
+            --title "Nectar ${GITHUB_REF_NAME#nectar-v}" --generate-notes

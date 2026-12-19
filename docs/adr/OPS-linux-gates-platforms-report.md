@@ -1,6 +1,6 @@
 # OPS-linux-gates-platforms-report: Cargo builds, tests and lints Nectar by scripts every push runs; CI gates a merge on Linux and reports on macOS and Windows
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2026-12-19
 - **Deciders:** Markus Brigl
 - **Applies to:** `Cargo.toml`, `deny.toml`, `scripts/check-build.sh`, `scripts/check-timed.sh`, `scripts/check-all.sh`, `.github/workflows/checks.yml`, the workflow that builds on macOS and Windows, the Build, Test & Run section of `README.md`, `docs/guide/`, and the tests that measure Q-2, Q-3 and Q-4

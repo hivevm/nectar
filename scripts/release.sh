@@ -1,19 +1,18 @@
 #!/usr/bin/env bash
 #
-# Builds, packages and publishes the Nectar command line for a tag nectar-v*.
+# Builds and packages the Nectar command line, and sums its archives, for a tag nectar-v*.
 #
 # The one script behind .github/workflows/nectar-release.yml, a workflow that publishes rather than
-# checks and that scripts/check-all.sh names as no gate; check-all.sh still runs this script, so
-# what the release packs is checked before a tag is pushed (NUC-checks-are-bash). The release
-# itself is the maintainer's (DEV-one-agent-human-reviews): the workflow runs it on a pushed tag,
-# never this repository's hooks.
+# checks, by the host's CLI in a step of its own (NUC-host-is-an-adapter §2), and that
+# scripts/check-all.sh names as no gate; check-all.sh still runs this script, so what the release
+# packs is checked before a tag is pushed (NUC-checks-are-bash). The release itself is the
+# maintainer's (DEV-one-agent-human-reviews): the workflow runs it on a pushed tag, never this
+# repository's hooks.
 #
 # - without a command, the check scripts/check-all.sh runs: the files every archive carries are
 #   there — LICENSE, at least one NOTICE under crates/ — and the package nectar is the command line;
-#   the workflow attests every archive by an action pinned to a commit; and
 #   release/install-nectar.sh installs an archive packed as package packs it, refuses one altered
-#   after its checksum, and refuses a target SHA256SUMS does not name; the workflow builds every
-#   Linux target on ubuntu-22.04 or ubuntu-22.04-arm, never on a *-latest runner; and the glibc
+#   after its checksum, and refuses a target SHA256SUMS does not name; the glibc
 #   floor package enforces refuses a binary that needs more than glibc 2.35, in package too, which
 #   writes no archive then; and every font, script and image a crate embeds with include_bytes! or
 #   include_str! is named in the nearest NOTICE, and an archive's NOTICE carries every NOTICE of
@@ -25,11 +24,12 @@
 #   they cite, into
 #   nectar-<version>-<target>.tar.gz, or .zip for Windows, the version taken from GITHUB_REF_NAME;
 #   the archive's name goes to GITHUB_ENV as ARCHIVE where that is set, and to stdout;
-# - publish <directory> writes SHA256SUMS of the archives in the directory and creates the GitHub
-#   release of GITHUB_REF_NAME in GITHUB_REPOSITORY with them, through gh and GH_TOKEN.
+# - sums <directory> writes SHA256SUMS of the archives in the directory.
+#
+# What the workflow itself has to hold, scripts/host/github/check-release-workflow.sh checks.
 #
 # Usage:
-#     scripts/release.sh [package <target> | publish <directory>]
+#     scripts/release.sh [package <target> | sums <directory>]
 # Exit code 0 on success, 1 when a step fails, 2 on an unknown command.
 
 set -euo pipefail
@@ -42,37 +42,19 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib/bash.sh"
 
 # shellcheck source-path=SCRIPTDIR source=lib/root.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/root.sh"
-usage="scripts/release.sh [--root <dir>] [package <target> | publish <directory>]"
+usage="scripts/release.sh [--root <dir>] [package <target> | sums <directory>]"
 enter_root "${BASH_SOURCE[0]}" "$usage" "$@"
 set -- "${ARGS[@]}"
 rest_args "${BASH_SOURCE[0]}" "$usage" 2 "$@"
 
 # check — what every archive carries is in the tree.
 check() {
-  local errors=0 notices=(crates/*/NOTICE) job
+  local errors=0 notices=(crates/*/NOTICE)
   [[ -f LICENSE ]] || { echo "LICENSE is missing, which every archive carries" >&2; errors=1; }
   [[ -f "${notices[0]}" ]] \
     || { echo "no crates/*/NOTICE, the first of the NOTICEs every archive carries" >&2; errors=1; }
   grep -qx 'name = "nectar"' crates/cli/Cargo.toml \
     || { echo "crates/cli/Cargo.toml does not name the package nectar, which the release builds" >&2; errors=1; }
-  # The job that publishes, the last of the workflow, attests and alone holds what that needs.
-  job="$(awk '/^  release:$/ { found = 1 } found' .github/workflows/nectar-release.yml)"
-  if ! grep -Eq '^ +- uses: actions/attest-build-provenance@[0-9a-f]{40} ' <<< "$job" \
-    || ! grep -Eq '^ +subject-path: "dist/nectar-\*"$' <<< "$job" \
-    || ! grep -Eq '^ +id-token: write( |$)' <<< "$job" \
-    || ! grep -Eq '^ +attestations: write( |$)' <<< "$job"; then
-    echo "the release job of nectar-release.yml does not attest the archives by actions/attest-build-provenance pinned to a commit, with id-token and attestations to write" >&2
-    errors=1
-  fi
-  # Every Linux target is built on a runner with glibc 2.35, never on one that moves.
-  local linux
-  linux="$(awk '/^ +- target: / { target = $3 }
-    /^ +os: / && target ~ /linux/ { print target, $2 }' .github/workflows/nectar-release.yml)"
-  if [[ -z "$linux" ]] || grep -Evq ' ubuntu-22\.04(-arm)?$' <<< "$linux"; then
-    echo "nectar-release.yml builds a Linux target on a runner other than ubuntu-22.04 or" \
-      "ubuntu-22.04-arm: ${linux:-none}" >&2
-    errors=1
-  fi
   check_glibc || errors=1
   check_notices || errors=1
   check_installer || errors=1
@@ -140,7 +122,7 @@ glibc_within_floor() {
 }
 
 # check_installer — release/install-nectar.sh against archives packed and summed by the functions
-# package and publish use, served from a file:// base; the binary is a stand-in, so no release
+# package and sums use, served from a file:// base; the binary is a stand-in, so no release
 # build is needed.
 check_installer() {
   local work errors=0 target=x86_64-unknown-linux-gnu version=9.9.9 archive out
@@ -377,17 +359,9 @@ package() {
   echo "$archive"
 }
 
-# publish <directory> — the GitHub release of the tag, with the archives and their checksums.
-publish() {
-  local dir="$1" ref="${GITHUB_REF_NAME:?the tag nectar-v* names the release}"
-  sums "$dir"
-  gh release create "$ref" "$dir"/* --repo "${GITHUB_REPOSITORY:?}" \
-    --title "Nectar ${ref#nectar-v}" --generate-notes
-}
-
 case "${1:-}" in
   "") check ;;
   package) [[ $# -eq 2 ]] || { echo "usage: $0 package <target>" >&2; exit 2; }; package "$2" ;;
-  publish) [[ $# -eq 2 ]] || { echo "usage: $0 publish <directory>" >&2; exit 2; }; publish "$2" ;;
-  *) echo "usage: $0 [package <target> | publish <directory>]" >&2; exit 2 ;;
+  sums) [[ $# -eq 2 ]] || { echo "usage: $0 sums <directory>" >&2; exit 2; }; sums "$2" ;;
+  *) echo "usage: $0 [package <target> | sums <directory>]" >&2; exit 2 ;;
 esac
