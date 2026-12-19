@@ -523,3 +523,25 @@ fn included_chapters_go_below_their_heading_and_resolve_against_their_directory(
     assert!(setup.contains("src=\"../parts/img/screen.png\""), "{setup}");
     assert!(build.files.contains_key(Path::new("parts/img/screen.png")));
 }
+
+#[test]
+fn the_website_carries_the_notice_of_the_theme_and_each_licence_text_it_names() {
+    let root = MemoryFiles::new();
+    root.insert("nectar.toml", b"[[document]]\nsource = \"main.md\"\n");
+    root.insert("main.md", b"# Manual\n");
+    let build = Project::load(Box::new(root))
+        .unwrap()
+        .build(&[&HtmlRenderer::default()]);
+
+    let notice = page(&build, "_theme/NOTICE");
+    let cited: Vec<&str> = notice
+        .split("see ")
+        .skip(1)
+        .filter_map(|rest| rest.split_whitespace().next())
+        .collect();
+    assert_eq!(cited.len(), notice.matches("Licensed under").count());
+    for text in cited {
+        let shipped = Path::new("_theme").join(text);
+        assert!(build.files.contains_key(&shipped), "{text} is not shipped");
+    }
+}

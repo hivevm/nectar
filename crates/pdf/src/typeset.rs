@@ -14,6 +14,7 @@ use nectar_core::model::{
     Image, Inline, Table, Target, TokenStyle,
 };
 use nectar_core::{Diagnostic, Origin, PrintSettings, pdf_file};
+use typst::model::Url;
 
 const BRAND: &str = "#f2b408";
 const LINK: &str = "#946300";
@@ -117,6 +118,8 @@ pub(crate) struct Typesetter<'a> {
     pub out: String,
     document: &'a Document,
     settings: &'a PrintSettings,
+    /// Images and diagrams Typst cannot embed, by absolute virtual path, with the reason.
+    refused: &'a HashMap<String, String>,
     /// Heading and chapter ids to Typst labels.
     labels: HashMap<String, String>,
     footnotes_written: HashSet<usize>,
@@ -131,13 +134,18 @@ pub(crate) struct Typesetter<'a> {
 }
 
 impl<'a> Typesetter<'a> {
-    pub fn new(document: &'a Document, settings: &'a PrintSettings) -> Self {
+    pub fn new(
+        document: &'a Document,
+        settings: &'a PrintSettings,
+        refused: &'a HashMap<String, String>,
+    ) -> Self {
         let mut labels = HashMap::new();
         collect_labels(&document.root, &mut labels);
         Self {
             out: String::new(),
             document,
             settings,
+            refused,
             labels,
             footnotes_written: HashSet::new(),
             files: HashMap::new(),
@@ -316,13 +324,7 @@ impl<'a> Typesetter<'a> {
             // A thematic break starts a new page in print, as the documents written for the
             // former Gradle plugin expect; the website shows a rule.
             BlockKind::ThematicBreak => self.out.push_str("#pagebreak(weak: true)\n"),
-            BlockKind::Code(code) => {
-                let _ = write!(
-                    self.out,
-                    "#block(width: 100%, inset: 8pt, radius: 3pt, fill: luma(248), stroke: 0.5pt + luma(225), raw(block: true, {}));",
-                    string_lines(&code.code)
-                );
-            }
+            BlockKind::Code(code) => self.code(&code.code),
             BlockKind::HighlightedCode(code) => self.highlighted(code),
             BlockKind::Graphic(graphic) => self.graphic(graphic),
             BlockKind::Figure(caption, inner) => {
@@ -454,11 +456,27 @@ impl<'a> Typesetter<'a> {
         );
     }
 
-    /// A diagram: as wide as it is, but never wider than the column.
+    fn code(&mut self, code: &str) {
+        let _ = write!(
+            self.out,
+            "#block(width: 100%, inset: 8pt, radius: 3pt, fill: luma(248), stroke: 0.5pt + luma(225), raw(block: true, {}));",
+            string_lines(code)
+        );
+    }
+
+    /// A diagram: as wide as it is, but never wider than the column. One that Typst cannot embed
+    /// stays code.
     fn graphic(&mut self, graphic: &Graphic) {
         let mut hasher = DefaultHasher::new();
         graphic.svg.hash(&mut hasher);
         let path = format!("/_graphics/{:016x}.svg", hasher.finish());
+        if let Some(reason) = self.refused.get(&path) {
+            self.left_out(&format!(
+                "the `{}` diagram is not embedded in the PDF: {reason}",
+                graphic.language
+            ));
+            return self.code(&graphic.code);
+        }
         self.files
             .insert(path.clone(), graphic.svg.as_bytes().to_vec());
         let path = string(&path);
@@ -478,6 +496,13 @@ impl<'a> Typesetter<'a> {
             }
             _ => return self.text(&image.alt),
         };
+        if let Some(reason) = self.refused.get(&path) {
+            let shown = path.trim_start_matches('/');
+            self.left_out(&format!(
+                "the image {shown} is not embedded in the PDF: {reason}"
+            ));
+            return self.text(&image.alt);
+        }
         self.wanted
             .insert(path.clone(), image_source(&image.target));
         let mut arguments = string(&path);
@@ -519,11 +544,11 @@ impl<'a> Typesetter<'a> {
             }
             Inline::Link(link) => {
                 let destination = match &link.target {
-                    Target::External(url) => Some(string(url)),
+                    Target::External(url) => self.url(url),
                     Target::Anchor(id) => self.labels.get(id).map(|label| format!("<{label}>")),
                     // A local file, where it lies in the output relative to the PDF.
-                    Target::Asset(path) => self.document.assets.get(path).map(|output| {
-                        string(&relative_url(
+                    Target::Asset(path) => self.document.assets.get(path).and_then(|output| {
+                        self.url(&relative_url(
                             &pdf_file(self.document),
                             &output.to_string_lossy(),
                         ))
@@ -575,13 +600,28 @@ impl<'a> Typesetter<'a> {
     }
 
     fn note(&mut self, note: &Footnote) {
+        let reference = self.origin.clone();
         for (index, block) in note.blocks.iter().enumerate() {
             if index > 0 {
                 self.out.push_str("#\" \";");
             }
+            self.origin = block.origin.clone();
             match &block.kind {
                 BlockKind::Paragraph(inlines) => self.inlines(inlines),
                 _ => self.block(block, false),
+            }
+        }
+        self.origin = reference;
+    }
+
+    /// The URL of a link as a Typst string; `None`, with a warning, when Typst refuses it.
+    fn url(&mut self, url: &str) -> Option<String> {
+        match Url::new(url) {
+            Ok(_) => Some(string(url)),
+            Err(e) => {
+                let shown: String = url.chars().take(80).collect();
+                self.left_out(&format!("the link \"{shown}\" is left out of the PDF: {e}"));
+                None
             }
         }
     }
@@ -748,7 +788,8 @@ mod tests {
             downloads: BTreeMap::new(),
         };
         let settings = PrintSettings::default();
-        let mut typesetter = Typesetter::new(&document, &settings);
+        let refused = HashMap::new();
+        let mut typesetter = Typesetter::new(&document, &settings, &refused);
         typesetter.document("Site", &Page::from_settings(&settings).unwrap(), None, None);
         let source = typesetter.out;
 
@@ -791,7 +832,8 @@ mod tests {
             downloads: BTreeMap::new(),
         };
         let settings = PrintSettings::default();
-        let mut typesetter = Typesetter::new(&document, &settings);
+        let refused = HashMap::new();
+        let mut typesetter = Typesetter::new(&document, &settings, &refused);
         let token = |text: &str, color: Option<&str>| nectar_core::model::Token {
             text: text.to_string(),
             style: TokenStyle {

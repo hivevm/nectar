@@ -14,10 +14,11 @@ use nectar_core::model::Document;
 use nectar_core::{Diagnostic, Origin, Output, PrintSettings, RenderContext, Renderer, pdf_file};
 use typst::WorldExt;
 use typst::diag::SourceDiagnostic;
+use typst::ecow::EcoVec;
 use typst_layout::PagedDocument;
 use typst_pdf::PdfOptions;
 
-use crate::typeset::{Page, Typesetter, virtual_path};
+use crate::typeset::{Page, Typesetter, string, virtual_path};
 use crate::world::DocumentWorld;
 pub use crate::world::FONT_FILES;
 
@@ -95,7 +96,8 @@ fn render_document(
             }
         }
     };
-    let cover_image = image(settings.cover_image.as_deref(), output);
+    let cover_image = settings.cover_image.as_deref().filter(|_| settings.cover);
+    let cover_image = image(cover_image, output);
     let watermark = image(settings.watermark.as_deref(), output);
 
     let site_title = if ctx.config.title.is_empty() {
@@ -103,62 +105,89 @@ fn render_document(
     } else {
         &ctx.config.title
     };
-    let mut typesetter = Typesetter::new(document, settings);
-    typesetter.document(
-        site_title,
-        page,
-        cover_image.as_deref(),
-        watermark.as_deref(),
-    );
+    // Only Typst knows which images and diagrams it can embed. When it refuses the document, each
+    // is tried alone, and the document is typeset again without those that failed.
+    let mut refused: HashMap<String, String> = HashMap::new();
+    loop {
+        let embeddable = |path: &&String| !refused.contains_key(*path);
+        let mut typesetter = Typesetter::new(document, settings, &refused);
+        typesetter.document(
+            site_title,
+            page,
+            cover_image.as_ref().filter(embeddable).map(String::as_str),
+            watermark.as_ref().filter(embeddable).map(String::as_str),
+        );
 
-    output.diagnostics.append(&mut typesetter.diagnostics);
-    for (path, source) in std::mem::take(&mut typesetter.wanted) {
-        if let Some(bytes) = document.downloads.get(&source) {
-            files.insert(path, bytes.clone());
-            continue;
+        let mut files = files.clone();
+        let mut failed: HashMap<String, String> = HashMap::new();
+        for (path, source) in &typesetter.wanted {
+            let bytes = match document.downloads.get(source) {
+                Some(bytes) => Ok(bytes.clone()),
+                None => ctx.files.read(source),
+            };
+            match bytes {
+                Ok(bytes) => {
+                    files.insert(path.clone(), bytes);
+                }
+                Err(e) => {
+                    failed.insert(path.clone(), e.to_string());
+                }
+            }
         }
-        match ctx.files.read(&source) {
+        files.extend(std::mem::take(&mut typesetter.files));
+        let images: Vec<String> = files.keys().cloned().collect();
+
+        let world = DocumentWorld::new(std::mem::take(&mut typesetter.out), files);
+        let errors = match typeset(&world) {
             Ok(bytes) => {
-                files.insert(path, bytes);
+                output.diagnostics.append(&mut typesetter.diagnostics);
+                output
+                    .files
+                    .insert(PathBuf::from(pdf_file(document)), bytes);
+                break;
             }
-            Err(e) => output.diagnostics.push(Diagnostic::warning(
-                format!("cannot read {}: {e}", source.display()),
-                None,
-            )),
+            Err(errors) => errors,
+        };
+        for path in images {
+            if refused.contains_key(&path) {
+                continue;
+            }
+            let alone = world.with_source(format!("#image({})", string(&path)));
+            if let Err(errors) = typeset(&alone) {
+                let reason = errors.first().map(|e| e.message.to_string());
+                failed.insert(path, reason.unwrap_or_default());
+            }
+        }
+        if failed.is_empty() {
+            output.diagnostics.append(&mut typesetter.diagnostics);
+            for error in errors.iter().take(5) {
+                output.diagnostics.push(Diagnostic::error(
+                    format!("PDF: {}", describe(error, &world)),
+                    Some(Origin::new(&document.root.source, 0)),
+                ));
+            }
+            break;
+        }
+        refused.extend(failed);
+    }
+    for (setting, path) in [("cover image", &cover_image), ("watermark", &watermark)] {
+        let Some(path) = path else { continue };
+        if let Some(reason) = refused.get(path) {
+            output.diagnostics.push(Diagnostic::warning(
+                format!(
+                    "the {setting} {} is not embedded in the PDF: {reason}",
+                    path.trim_start_matches('/')
+                ),
+                Some(Origin::new("nectar.toml", 0)),
+            ));
         }
     }
-    files.extend(std::mem::take(&mut typesetter.files));
+}
 
-    let world = DocumentWorld::new(typesetter.out, files);
-    let origin = Some(Origin::new(&document.root.source, 0));
-    let compiled = typst::compile::<PagedDocument>(&world);
-    let paged = match compiled.output {
-        Ok(paged) => paged,
-        Err(errors) => {
-            for error in errors.iter().take(5) {
-                output.diagnostics.push(Diagnostic::error(
-                    format!("PDF: {}", describe(error, &world)),
-                    origin.clone(),
-                ));
-            }
-            return;
-        }
-    };
-    match typst_pdf::pdf(&paged, &PdfOptions::default()) {
-        Ok(bytes) => {
-            output
-                .files
-                .insert(PathBuf::from(pdf_file(document)), bytes);
-        }
-        Err(errors) => {
-            for error in errors.iter().take(5) {
-                output.diagnostics.push(Diagnostic::error(
-                    format!("PDF: {}", describe(error, &world)),
-                    origin.clone(),
-                ));
-            }
-        }
-    }
+/// The PDF of a world, or what keeps Typst from writing it.
+fn typeset(world: &DocumentWorld) -> Result<Vec<u8>, EcoVec<SourceDiagnostic>> {
+    let paged = typst::compile::<PagedDocument>(world).output?;
+    typst_pdf::pdf(&paged, &PdfOptions::default())
 }
 
 /// A Typst error with the line of generated source it points to.

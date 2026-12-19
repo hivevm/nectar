@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use nectar_core::model::{HighlightedCode, Token, TokenStyle};
+use nectar_core::model::{Graphic, HighlightedCode, Token, TokenStyle};
 use nectar_core::{CodeEngine, EngineError, EngineOutput, MemoryFiles, Project, Severity};
 use nectar_pdf::PdfRenderer;
 
@@ -124,6 +124,220 @@ fn embeds_data_uri_images_and_reports_what_is_left_out() {
                 .is_some_and(|o| o.file == Path::new("main.md") && o.line > 0)
     }));
     assert!(build.files[Path::new("print/main.pdf")].starts_with(b"%PDF-"));
+}
+
+/// A diagnostic: severity, file, line and message.
+type Report = (Severity, String, usize, String);
+
+/// Builds `main.md` and returns its PDF and its diagnostics.
+fn pdf_of(root: &MemoryFiles, source: &str) -> (Option<Vec<u8>>, Vec<Report>) {
+    write(root, "main.md", source.as_bytes());
+    let mut build = Project::load(Box::new(root.clone()))
+        .unwrap()
+        .build(&[&PdfRenderer]);
+    let diagnostics = build
+        .diagnostics
+        .into_iter()
+        .map(|d| {
+            let origin = d.origin.expect("an origin");
+            let file = origin.file.to_string_lossy().into_owned();
+            (d.severity, file, origin.line, d.message)
+        })
+        .collect();
+    (build.files.remove(Path::new("print/main.pdf")), diagnostics)
+}
+
+// Verifies: G-4
+#[test]
+fn an_image_the_pdf_cannot_embed_is_a_warning_and_shows_its_text() {
+    let root = &MemoryFiles::new();
+    write(root, "nectar.toml", b"[[document]]\nsource = \"main.md\"\n");
+    write(root, "good.png", PNG);
+    write(root, "old.bmp", b"BM");
+    write(root, "broken.png", b"\x89PNG\r\n\x1a\n");
+    write(root, "broken.svg", b"<svg");
+    write(
+        root,
+        "linking.svg",
+        b"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"9\" height=\"9\"><image href=\"missing.png\" width=\"9\" height=\"9\"/></svg>",
+    );
+
+    let (pdf, diagnostics) = pdf_of(
+        root,
+        "# Manual\n\n![good](good.png)\n\n![one](old.bmp)\n\nA ![two](broken.png) b.\n\n![three](broken.svg)\n\n![four](linking.svg)\n\n![five](old.bmp)\n",
+    );
+    let expected = [
+        (5, "old.bmp"),
+        (7, "broken.png"),
+        (9, "broken.svg"),
+        (11, "linking.svg"),
+        (13, "old.bmp"),
+    ];
+    assert_eq!(diagnostics.len(), expected.len(), "{diagnostics:?}");
+    for ((severity, file, line, message), (at, image)) in diagnostics.iter().zip(expected) {
+        assert_eq!(
+            (*severity, file.as_str(), *line),
+            (Severity::Warning, "main.md", at),
+            "{message}"
+        );
+        assert!(message.contains(image), "{message}");
+    }
+
+    let (text_only, none) = pdf_of(
+        root,
+        "# Manual\n\n![good](good.png)\n\none\n\nA two b.\n\nthree\n\nfour\n\nfive\n",
+    );
+    assert!(none.is_empty(), "{none:?}");
+    assert!(
+        pdf.expect("a PDF") == text_only.expect("a PDF"),
+        "each image gives way to its text, and the good one stays"
+    );
+}
+
+// Verifies: G-4
+#[test]
+fn a_warning_names_its_own_line_in_and_after_a_footnote() {
+    let root = &MemoryFiles::new();
+    write(root, "nectar.toml", b"[[document]]\nsource = \"main.md\"\n");
+    write(root, "old.bmp", b"BM");
+    let (_, diagnostics) = pdf_of(
+        root,
+        "# Manual\n\nText[^n] then ![after](old.bmp) and [a [ref]][r].\n\n[r]: <>\n\n[^n]: Note ![in](old.bmp) and [e]().\n\n    - item ![li](old.bmp)\n",
+    );
+    let mut lines: Vec<usize> = diagnostics.iter().map(|d| d.2).collect();
+    lines.sort_unstable();
+    lines.dedup();
+    assert_eq!(lines, [3, 7, 9], "{diagnostics:?}");
+    let after = diagnostics
+        .iter()
+        .filter(|d| d.2 == 3 && d.3.contains("old.bmp"));
+    assert_eq!(after.count(), 1, "{diagnostics:?}");
+}
+
+/// Draws every `linked` block as an SVG that links an image, as Graphviz does.
+struct Linked;
+
+impl CodeEngine for Linked {
+    fn name(&self) -> &str {
+        "linked"
+    }
+
+    fn supports(&self, language: &str) -> bool {
+        language == "linked"
+    }
+
+    fn render(&self, language: &str, code: &str) -> Result<EngineOutput, EngineError> {
+        Ok(EngineOutput::Graphic(Graphic {
+            language: language.to_string(),
+            svg: r#"<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"><image href="good.png" width="9" height="9"/></svg>"#.to_string(),
+            alt: String::new(),
+            code: code.to_string(),
+        }))
+    }
+}
+
+// Verifies: G-4
+#[test]
+fn a_diagram_the_pdf_cannot_embed_is_a_warning_and_stays_code() {
+    let root = &MemoryFiles::new();
+    write(root, "nectar.toml", b"[[document]]\nsource = \"main.md\"\n");
+    write(root, "main.md", b"# Manual\n\n```linked\na -> b\n```\n");
+    let build = |engine: Option<Linked>| {
+        let mut project = Project::load(Box::new(root.clone())).unwrap();
+        if let Some(engine) = engine {
+            project.add_engine(Box::new(engine));
+        }
+        project.build(&[&PdfRenderer])
+    };
+    let drawn = build(Some(Linked));
+    let [warning] = drawn.diagnostics.as_slice() else {
+        panic!("{:?}", drawn.diagnostics);
+    };
+    assert_eq!(warning.severity, Severity::Warning);
+    assert_eq!(
+        warning.origin.as_ref().map(|o| o.line),
+        Some(3),
+        "{warning:?}"
+    );
+    assert!(warning.message.contains("linked"), "{warning:?}");
+
+    let pdf = Path::new("print/main.pdf");
+    assert!(
+        drawn.files[pdf] == build(None).files[pdf],
+        "the block is shown as plain code"
+    );
+}
+
+// Verifies: G-4
+#[test]
+fn a_cover_image_or_watermark_the_pdf_cannot_embed_is_a_warning() {
+    let root = &MemoryFiles::new();
+    write(root, "old.bmp", b"BM");
+    for setting in ["cover_image", "watermark"] {
+        write(
+            root,
+            "nectar.toml",
+            format!(
+                "[[document]]\nsource = \"main.md\"\n[document.print]\n{setting} = \"old.bmp\"\n"
+            )
+            .as_bytes(),
+        );
+        let (pdf, diagnostics) = pdf_of(root, "# Manual\n");
+        assert!(pdf.is_some(), "{diagnostics:?}");
+        let [(severity, file, _, message)] = diagnostics.as_slice() else {
+            panic!("{diagnostics:?}");
+        };
+        assert_eq!(
+            (*severity, file.as_str()),
+            (Severity::Warning, "nectar.toml")
+        );
+        assert!(message.contains("old.bmp"), "{message}");
+    }
+}
+
+#[test]
+fn a_cover_image_without_a_cover_is_not_reported() {
+    let root = &MemoryFiles::new();
+    write(root, "old.bmp", b"BM");
+    write(
+        root,
+        "nectar.toml",
+        b"[[document]]\nsource = \"main.md\"\n[document.print]\ncover = false\ncover_image = \"old.bmp\"\n",
+    );
+    // The image in the source makes the PDF try every image it was given.
+    let (_, diagnostics) = pdf_of(root, "# Manual\n\n![x](old.bmp)\n");
+    let files: Vec<&str> = diagnostics.iter().map(|d| d.1.as_str()).collect();
+    assert_eq!(files, ["main.md"], "{diagnostics:?}");
+}
+
+// Verifies: G-4
+#[test]
+fn a_link_the_pdf_cannot_hold_is_a_warning_and_keeps_its_text() {
+    let root = &MemoryFiles::new();
+    write(root, "nectar.toml", b"[[document]]\nsource = \"main.md\"\n");
+    let long = format!("https://example.org/{}", "a".repeat(8000));
+    let (pdf, diagnostics) = pdf_of(
+        root,
+        &format!("# Manual\n\nAn [empty]() link.\n\nA [long]({long}) link.\n"),
+    );
+    let places: Vec<_> = diagnostics
+        .iter()
+        .map(|(severity, file, line, _)| (*severity, file.as_str(), *line))
+        .collect();
+    assert_eq!(
+        places,
+        [
+            (Severity::Warning, "main.md", 3),
+            (Severity::Warning, "main.md", 5)
+        ],
+        "{diagnostics:?}"
+    );
+
+    let (text_only, _) = pdf_of(root, "# Manual\n\nAn empty link.\n\nA long link.\n");
+    assert!(
+        pdf.expect("a PDF") == text_only.expect("a PDF"),
+        "the text stays where the link goes"
+    );
 }
 
 fn base64(bytes: &[u8]) -> String {

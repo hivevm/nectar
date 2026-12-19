@@ -48,17 +48,31 @@ pub(crate) struct DocumentWorld {
 impl DocumentWorld {
     /// `files` maps absolute virtual paths, as the source refers to them, to their content.
     pub fn new(source: String, files: HashMap<String, Vec<u8>>) -> Self {
-        let main = Source::new(file_id("/main.typ").expect("a valid path"), source);
         let files = files
             .into_iter()
             .filter_map(|(path, bytes)| Some((file_id(&path)?, Bytes::new(bytes))))
             .collect();
-        Self { main, files }
+        Self {
+            main: main_source(source),
+            files,
+        }
+    }
+
+    /// The same files under another source.
+    pub fn with_source(&self, source: String) -> Self {
+        Self {
+            main: main_source(source),
+            files: self.files.clone(),
+        }
     }
 
     pub fn main_source(&self) -> &Source {
         &self.main
     }
+}
+
+fn main_source(text: String) -> Source {
+    Source::new(file_id("/main.typ").expect("a valid path"), text)
 }
 
 impl World for DocumentWorld {

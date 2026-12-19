@@ -28,6 +28,7 @@ use crate::write::{PageWriter, escape};
 
 const DEFAULT_LAYOUT: &str = include_str!("../theme/layouts/page.html");
 const DEFAULT_STATIC: &[(&str, &[u8])] = &[
+    ("NOTICE", include_bytes!("../theme/static/NOTICE")),
     ("style.css", include_bytes!("../theme/static/style.css")),
     ("print.css", include_bytes!("../theme/static/print.css")),
     (
@@ -101,6 +102,10 @@ const DEFAULT_STATIC: &[(&str, &[u8])] = &[
     (
         "fonts/IBMPlexMono-SemiBold.woff2",
         include_bytes!("../theme/static/fonts/IBMPlexMono-SemiBold.woff2"),
+    ),
+    (
+        "fonts/LICENSE-Apache-2.0.txt",
+        include_bytes!("../theme/static/fonts/LICENSE-Apache-2.0.txt"),
     ),
     (
         "fonts/LICENSE-Inter.txt",
