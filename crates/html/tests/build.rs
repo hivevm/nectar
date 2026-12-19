@@ -525,7 +525,7 @@ fn included_chapters_go_below_their_heading_and_resolve_against_their_directory(
 }
 
 #[test]
-fn the_website_carries_each_licence_text_the_notice_of_the_theme_names() {
+fn the_website_carries_the_notice_of_the_theme_and_each_licence_text_it_names() {
     let root = MemoryFiles::new();
     root.insert("nectar.toml", b"[[document]]\nsource = \"main.md\"\n");
     root.insert("main.md", b"# Manual\n");
@@ -533,7 +533,7 @@ fn the_website_carries_each_licence_text_the_notice_of_the_theme_names() {
         .unwrap()
         .build(&[&HtmlRenderer::default()]);
 
-    let notice = include_str!("../theme/NOTICE");
+    let notice = page(&build, "_theme/NOTICE");
     let cited: Vec<&str> = notice
         .split("see ")
         .skip(1)
@@ -541,7 +541,7 @@ fn the_website_carries_each_licence_text_the_notice_of_the_theme_names() {
         .collect();
     assert_eq!(cited.len(), notice.matches("Licensed under").count());
     for text in cited {
-        let shipped = Path::new("_theme").join(text.strip_prefix("static/").unwrap_or(text));
+        let shipped = Path::new("_theme").join(text);
         assert!(build.files.contains_key(&shipped), "{text} is not shipped");
     }
 }

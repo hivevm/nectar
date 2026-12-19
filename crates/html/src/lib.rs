@@ -28,6 +28,7 @@ use crate::write::{PageWriter, escape};
 
 const DEFAULT_LAYOUT: &str = include_str!("../theme/layouts/page.html");
 const DEFAULT_STATIC: &[(&str, &[u8])] = &[
+    ("NOTICE", include_bytes!("../theme/static/NOTICE")),
     ("style.css", include_bytes!("../theme/static/style.css")),
     ("print.css", include_bytes!("../theme/static/print.css")),
     (
