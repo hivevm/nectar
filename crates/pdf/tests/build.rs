@@ -126,6 +126,131 @@ fn embeds_data_uri_images_and_reports_what_is_left_out() {
     assert!(build.files[Path::new("print/main.pdf")].starts_with(b"%PDF-"));
 }
 
+/// A diagnostic: severity, file, line and message.
+type Report = (Severity, String, usize, String);
+
+/// Builds `main.md` and returns its PDF and its diagnostics.
+fn pdf_of(root: &MemoryFiles, source: &str) -> (Option<Vec<u8>>, Vec<Report>) {
+    write(root, "main.md", source.as_bytes());
+    let mut build = Project::load(Box::new(root.clone()))
+        .unwrap()
+        .build(&[&PdfRenderer]);
+    let diagnostics = build
+        .diagnostics
+        .into_iter()
+        .map(|d| {
+            let origin = d.origin.expect("an origin");
+            let file = origin.file.to_string_lossy().into_owned();
+            (d.severity, file, origin.line, d.message)
+        })
+        .collect();
+    (build.files.remove(Path::new("print/main.pdf")), diagnostics)
+}
+
+// Verifies: G-4
+#[test]
+fn an_image_the_pdf_cannot_embed_is_a_warning_and_shows_its_text() {
+    let root = &MemoryFiles::new();
+    write(root, "nectar.toml", b"[[document]]\nsource = \"main.md\"\n");
+    write(root, "good.png", PNG);
+    write(root, "old.bmp", b"BM");
+    write(root, "broken.png", b"\x89PNG\r\n\x1a\n");
+    write(root, "broken.svg", b"<svg");
+    write(
+        root,
+        "linking.svg",
+        b"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"9\" height=\"9\"><image href=\"missing.png\" width=\"9\" height=\"9\"/></svg>",
+    );
+
+    let (pdf, diagnostics) = pdf_of(
+        root,
+        "# Manual\n\n![good](good.png)\n\n![one](old.bmp)\n\nA ![two](broken.png) b.\n\n![three](broken.svg)\n\n![four](linking.svg)\n\n![five](old.bmp)\n",
+    );
+    let expected = [
+        (5, "old.bmp"),
+        (7, "broken.png"),
+        (9, "broken.svg"),
+        (11, "linking.svg"),
+        (13, "old.bmp"),
+    ];
+    assert_eq!(diagnostics.len(), expected.len(), "{diagnostics:?}");
+    for ((severity, file, line, message), (at, image)) in diagnostics.iter().zip(expected) {
+        assert_eq!(
+            (*severity, file.as_str(), *line),
+            (Severity::Warning, "main.md", at),
+            "{message}"
+        );
+        assert!(message.contains(image), "{message}");
+    }
+
+    let (text_only, none) = pdf_of(
+        root,
+        "# Manual\n\n![good](good.png)\n\none\n\nA two b.\n\nthree\n\nfour\n\nfive\n",
+    );
+    assert!(none.is_empty(), "{none:?}");
+    assert!(
+        pdf.expect("a PDF") == text_only.expect("a PDF"),
+        "each image gives way to its text, and the good one stays"
+    );
+}
+
+// Verifies: G-4
+#[test]
+fn a_cover_image_or_watermark_the_pdf_cannot_embed_is_a_warning() {
+    let root = &MemoryFiles::new();
+    write(root, "old.bmp", b"BM");
+    for setting in ["cover_image", "watermark"] {
+        write(
+            root,
+            "nectar.toml",
+            format!(
+                "[[document]]\nsource = \"main.md\"\n[document.print]\n{setting} = \"old.bmp\"\n"
+            )
+            .as_bytes(),
+        );
+        let (pdf, diagnostics) = pdf_of(root, "# Manual\n");
+        assert!(pdf.is_some(), "{diagnostics:?}");
+        let [(severity, file, _, message)] = diagnostics.as_slice() else {
+            panic!("{diagnostics:?}");
+        };
+        assert_eq!(
+            (*severity, file.as_str()),
+            (Severity::Warning, "nectar.toml")
+        );
+        assert!(message.contains("old.bmp"), "{message}");
+    }
+}
+
+// Verifies: G-4
+#[test]
+fn a_link_the_pdf_cannot_hold_is_a_warning_and_keeps_its_text() {
+    let root = &MemoryFiles::new();
+    write(root, "nectar.toml", b"[[document]]\nsource = \"main.md\"\n");
+    let long = format!("https://example.org/{}", "a".repeat(8000));
+    let (pdf, diagnostics) = pdf_of(
+        root,
+        &format!("# Manual\n\nAn [empty]() link.\n\nA [long]({long}) link.\n"),
+    );
+    let places: Vec<_> = diagnostics
+        .iter()
+        .map(|(severity, file, line, _)| (*severity, file.as_str(), *line))
+        .collect();
+    assert_eq!(
+        places,
+        [
+            (Severity::Warning, "main.md", 3),
+            (Severity::Warning, "main.md", 5)
+        ],
+        "{diagnostics:?}"
+    );
+
+    let (text_only, _) = pdf_of(root, "# Manual\n\nAn empty link.\n\nA long link.\n");
+    assert!(
+        pdf.expect("a PDF") == text_only.expect("a PDF"),
+        "the text stays where the link goes"
+    );
+}
+
 fn base64(bytes: &[u8]) -> String {
     const ALPHABET: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     let mut text = String::new();
