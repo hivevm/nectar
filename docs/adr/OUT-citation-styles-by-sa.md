@@ -1,6 +1,6 @@
 # OUT-citation-styles-by-sa: The CSL styles and locales Typst compiles in stay in the binary under CC BY-SA 3.0, as a named exception
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2026-12-19
 - **Deciders:** Markus Brigl
 - **Applies to:** `crates/pdf/NOTICE`, `scripts/release.sh`, the licence constraint of `docs/SPECIFICATION.md`, and every update of Typst or `hayagriva`
