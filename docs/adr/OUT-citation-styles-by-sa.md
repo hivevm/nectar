@@ -15,10 +15,13 @@ Typst sets bibliographies with the crate `hayagriva`. These facts were read on 2
 
 - The code of `hayagriva` is under MIT or Apache-2.0, and its licence field says only that. So
   `cargo deny` and cargo-about see no other licence.
-- Its directory `archive/` holds 91 citation styles and 64 locales, 3.4 MB in all. Its `NOTICE` puts
-  them under CC BY-SA 3.0. All but one, `alphanumeric`, also say so in their own metadata.
-- They come from the Citation Style Language project (CSL). `hayagriva` converts them from XML to
-  CBOR and keeps the authors, the translators and the licence in the metadata.
+- Its directory `archive/` holds citation styles and locales. 80 styles and 63 locales of it are
+  compiled in, 2.8 MB in all. Its `NOTICE` puts the whole directory under CC BY-SA 3.0.
+- 79 of these styles and the 63 locales come from the Citation Style Language project (CSL). Each
+  says in its own metadata that it is under CC BY-SA 3.0.
+- The style `alphanumeric` is a work of the authors of Typst. Its metadata says MIT or Apache-2.0.
+- `hayagriva` converts the works from XML to CBOR. It keeps the licence, and the authors and
+  translators a work names. Six of the locales compiled in name no translator.
 - Typst uses them without a feature that turns them off. A debug build of `nectar` holds their
   licence line 142 times. No code of Nectar itself names a bibliography.
 - A search of all crates compiled in for CC BY-SA, GPL, MPL and EUPL found only `giallo` beside
@@ -48,12 +51,12 @@ and its address, but neither the CSL project nor its link.
 
 ## Decision
 
-We will keep the CSL styles and locales of `hayagriva` in the binary as a second named exception to
-the licence constraint of the specification.
+We will keep the CSL project's styles and locales in the binary, as a second named exception to the
+licence constraint of the specification.
 
-1. **Scope.** The exception covers the styles and locales in the directory `archive/` of
-   `hayagriva`, and nothing else. Another work under a share-alike licence needs a decision of its
-   own.
+1. **Scope.** The exception covers the styles and locales of the CSL project in the directory
+   `archive/` of `hayagriva`, and nothing else. Another work under a share-alike licence needs a
+   decision of its own.
 2. **Specification.** The licence constraint of the specification must name this exception beside
    `giallo`.
 3. **Notice.** `crates/pdf/NOTICE` must name these points:
@@ -76,7 +79,7 @@ None.
 ## Alternatives considered
 
 - **A fork of Typst or `hayagriva` without the styles** — the binary would hold no work under a
-  share-alike licence and lose 3.4 MB. Not chosen: each update of Typst would need the fork brought
+  share-alike licence and lose 2.8 MB. Not chosen: each update of Typst would need the fork brought
   up to date, and `deny.toml` refuses crates from git. The CSL project already allows the use.
 - **A request to Typst for a feature that leaves the styles out** — no fork, and a smaller binary.
   Not chosen as the answer, since it depends on others. It stays open beside this decision.
@@ -110,7 +113,7 @@ None.
 - Positive: Nectar stays under BSD-3-Clause, and no dependency changes.
 - Negative / trade-offs: a second exception to a simple rule. Who redistributes Nectar has to keep
   the `NOTICE`.
-- Negative / trade-offs: the binary keeps 3.4 MB that Nectar does not use today.
+- Negative / trade-offs: the binary keeps 2.8 MB that Nectar does not use today.
 - Negative / trade-offs: the answer of the CSL project is a comment of one member. It is no legal
   advice.
 - Follow-ups: whether Typst takes up a feature that leaves the styles out.
@@ -121,9 +124,13 @@ None.
 `Verifies:` marker. It must fail in these cases:
 
 - the `NOTICE` of an archive lacks the link to the CSL project or the address of CC BY-SA 3.0;
+- the `NOTICE` of an archive lacks the address of one of the two CSL repositories;
+- a style or locale in the package of `hayagriva` other than `alphanumeric` does not name
+  CC BY-SA 3.0 in its metadata;
 - the `NOTICE` file in the package of `hayagriva` differs from the one read for this decision. That
   file names the works and their licence.
 
 **Not mechanically decidable:** whether another crate brings a work under a licence that its licence
 field does not name. No test decides either whether the notice meets the licence in law. The review
-of an update of Typst reads the `NOTICE` files the update changes.
+of an update of Typst reads the `NOTICE` files the update changes. The review also holds clause 4,
+and that the notice says the works keep their licence (clause 3).
