@@ -1,7 +1,7 @@
 //! Runs `nectar render` on texts from standard input and from files, in temporary directories.
 
 use std::fs;
-use std::io::Write;
+use std::io::{ErrorKind, Write};
 use std::path::Path;
 use std::process::{Command, Output, Stdio};
 
@@ -17,12 +17,11 @@ fn nectar(dir: &Path, args: &[&str], input: &str) -> Output {
         .stderr(Stdio::piped())
         .spawn()
         .unwrap();
-    child
-        .stdin
-        .take()
-        .unwrap()
-        .write_all(input.as_bytes())
-        .unwrap();
+    let written = child.stdin.take().unwrap().write_all(input.as_bytes());
+    // An error such as a bad nectar.toml ends nectar before it reads its input.
+    if let Err(e) = written {
+        assert_eq!(e.kind(), ErrorKind::BrokenPipe, "{e}");
+    }
     child.wait_with_output().unwrap()
 }
 
@@ -342,6 +341,20 @@ fn an_svg_becomes_a_sketch_as_svg_and_as_png() {
     let output = nectar(dir.path(), &["render", "rough"], "rule ::= 'a' ;");
     assert!(!output.status.success());
     assert!(output.stdout.is_empty());
+}
+
+#[test]
+fn an_error_before_the_text_is_read_is_reported() {
+    let dir = tempfile::tempdir().unwrap();
+    // More than a pipe holds, so the write is still under way when nectar exits.
+    let text = "a".repeat(1 << 20);
+    let output = nectar(dir.path(), &["render", "no-such-language"], &text);
+    assert!(!output.status.success());
+    assert!(
+        stderr(&output).contains("no-such-language"),
+        "{}",
+        stderr(&output)
+    );
 }
 
 // Verifies: G-12, API-rough-defaults-in-config
