@@ -6,10 +6,7 @@
 > is updated in the same change as the structure it describes
 > ([NUC-documents-are-fixed](adr/NUC-documents-are-fixed.md)).
 >
-> **Last design revision:** 2026-11-07, due after 20 changes. The revision that took the count
-> moves the date; the number is this project's to set; a sensor counts the changes outside
-> `docs/` since the commit that set the date, leaves out those a closed spec covers, and says when
-> the next is due
+> **Last design revision:** 2026-11-07, due after 20 changes. The number is this project's to set
 > ([NUC-design-is-revised §4](adr/NUC-design-is-revised.md)).
 
 ## Context
@@ -33,8 +30,9 @@ project's files, images from the web, external programs for diagrams, and the br
 
 The repository's own checks are split the same way. What GitHub reads and the scripts that call
 it are an adapter, `.github/` and `scripts/host/github/`. The other scripts and their library, the
-git hooks, and the scripts of the skills need git and bash, and `nuc` for the hooks
-([NUC-host-is-an-adapter](adr/NUC-host-is-an-adapter.md)).
+git hooks, and the scripts of the skills need git and bash alone
+([NUC-host-is-an-adapter](adr/NUC-host-is-an-adapter.md)). The hooks hand their work to `nuc` where
+it is installed ([NUC-hooks-run-nuc](adr/NUC-hooks-run-nuc.md)).
 
 ## Building blocks
 
