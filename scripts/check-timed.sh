@@ -6,9 +6,12 @@
 # scripts/check-build.sh and the other checks of scripts/check-all.sh decide the timing as much as
 # the code. So check-all.sh starts this script only once every other check has finished, and
 # .github/workflows/platforms.yml runs it after scripts/check-build.sh
-# (OPS-linux-gates-platforms-report).
+# (OPS-linux-gates-platforms-report). The git hooks run the list of check-all.sh by 'nuc gate',
+# which starts the checks in order but knows no wait between them, so under it this script waits
+# itself, until the gate has no other check running.
 #
-# Needs cargo on PATH, as scripts/check-build.sh does.
+# Needs cargo on PATH, as scripts/check-build.sh does, and ps for the wait under 'nuc gate'. The ps
+# of Git for Windows cannot name a parent, so there the script does not wait.
 #
 #     scripts/check-timed.sh
 # Exit code 0 when every timed test passes, 1 otherwise.
@@ -24,6 +27,18 @@ usage="scripts/check-timed.sh [--root <dir>]"
 enter_root "${BASH_SOURCE[0]}" "$usage" "$@"
 set -- "${ARGS[@]}"
 rest_args "${BASH_SOURCE[0]}" "$usage" 0 "$@"
+
+# 'nuc gate' hands NUC_GATE_LOCK_HOLDER to each check it starts, as a child of its own. This one is
+# the last of the list, so every other check has started by now.
+others_run() {
+  ps -A -o ppid= -o pid= 2>/dev/null |
+    awk -v gate="$PPID" -v self="$$" '$1 == gate && $2 != self { n++ } END { exit !n }'
+}
+if [[ -n "${NUC_GATE_LOCK_HOLDER:-}" ]]; then
+  ps -A -o ppid= -o pid= > /dev/null 2>&1 \
+    || echo "note: ps names no parents here, so the timed tests may run beside other checks" >&2
+  while others_run; do sleep 1; done
+fi
 
 # The output is read for the count of tests that ran: with none, the check would pass on nothing,
 # and a timed test that lost its #[ignore] would run beside the others again unnoticed.
