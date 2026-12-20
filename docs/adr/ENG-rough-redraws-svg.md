@@ -19,7 +19,8 @@ Forces:
   both formats, and the port `CodeEngine` stays as it is.
 - An engine is the same set in `render`, `build` and `serve` (API-render-runs-one-engine). A `rough`
   engine is also a fenced code block ````
-  ```rough ```` in a document. G-5 names `rough` among the languages that are drawn, and G-12 says what a sketch is.
+  ```rough ```` in a document. G-5 names `rough` among the languages that are drawn,
+  and G-12 says what a sketch is.
 - Rough.js takes its style per shape: `fillStyle`, `hachureAngle`, `hachureGap`, `fillWeight`,
   `roughness` and more. An SVG has no place for them but attributes; the colours it already has,
   `stroke`, `fill` and `stroke-width`.
@@ -71,7 +72,8 @@ technology the engine draws and parses with, which a separate ADR decides.
   `svg`.** Not chosen by the writer: it would sketch railroad and process output directly, but
   only on the command line, and a document could not ask for it.
 - **Style options on the command line, such as `--fill-style zigzag`.** Not chosen: one style
-  for the whole graphic, and API-render-runs-one-engine leaves engine options on the command line out of scope.
+  for the whole graphic, and API-render-runs-one-engine leaves engine options on the command line
+  out of scope.
 - **Style from `[engine.rough]` in `nectar.toml` only.** Not chosen: one style per project, while
   Rough.js styles shapes one by one, as the examples of hivevm/rough do; a later ADR may add it as
   the defaults the attributes override.

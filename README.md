@@ -39,7 +39,7 @@ vocabulary in [`docs/GLOSSARY.md`](docs/GLOSSARY.md).
 1. Open the repository in VS Code and choose **Reopen in Container**. The Dev Container and the
    preconfigured agent extensions build automatically, and the container enables the repository's
    git hooks with the merge settings they rely on ([Git hooks](CONTRIBUTING.md#git-hooks)). Working
-   outside the container? Run the three commands listed there yourself, once per clone.
+   outside the container? Run the commands listed there yourself, once per clone.
 2. Authenticate your coding agent inside the container (for Claude Code: `claude login`).
 3. Start working with the agent. Drive the work from the specification and the ADRs.
 
@@ -109,7 +109,7 @@ the print view, themes and every key of `nectar.toml` are described in the
 
 ## Template
 
-- **Template release:** v0.13.3 — the release of [NUC](https://github.com/hivevm/nuc) this
+- **Template release:** v0.14.2 — the release of [NUC](https://github.com/hivevm/nuc) this
   repository carries; a project moves the line when it takes up a later one
   ([NUC-releases-are-semver-tags §5](docs/adr/NUC-releases-are-semver-tags.md)).
 
