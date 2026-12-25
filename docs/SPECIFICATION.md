@@ -125,8 +125,9 @@ from the threats below.
   can be diffed and cached. Measured by two builds of the user guide in a row, on the same machine
   and with images from the web offline, giving identical files.
 - **Q-4** — Responsiveness while writing: an edit shows up in the browser before the writer looks
-  over. Measured as a rebuild of the user guide after a one-line edit, with the engine cache warm,
-  in under 200 ms on a developer machine.
+  over. Measured as the median of nine rebuilds of the user guide in a debug build, each after a
+  one-line edit, with the engine cache warm, in under 200 ms, while no other check of the gate
+  runs.
 - **Q-5** — Confinement: Nectar touches nothing the writer did not point it at. Measured by tests
   that build fixture projects whose links, includes and images point outside the root and whose
   code blocks try shell injection, run with `--offline` and traced on Linux, and fail on any file
