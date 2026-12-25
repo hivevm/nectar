@@ -18,3 +18,5 @@ hivevm/nuc-tools, and it reaches the template's text in hivevm/nuc.
 
 Where: the rules `shell/*` of hivevm/nuc-tools, and the paragraph on `enter_root` in
 CONTRIBUTING.md.
+
+Reported upstream as <https://github.com/hivevm/nuc-tools/issues/218>, filed on 2026-12-25.
