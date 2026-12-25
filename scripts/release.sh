@@ -4,12 +4,12 @@
 #
 # The one script behind .github/workflows/nectar-release.yml, a workflow that publishes rather than
 # checks, by the host's CLI in a step of its own (NUC-host-is-an-adapter §2), and that
-# scripts/check-all.sh names as no gate; check-all.sh still runs this script, so what the release
-# packs is checked before a tag is pushed (NUC-checks-are-bash). The release itself is the
+# nuc.toml names under not_gates; nuc gate still runs this script by its table in nuc.toml, so
+# what the release packs is checked before a tag is pushed. The release itself is the
 # maintainer's (DEV-one-agent-human-reviews): the workflow runs it on a pushed tag, never this
 # repository's hooks.
 #
-# - without a command, the check scripts/check-all.sh runs: the files every archive carries are
+# - without a command, the check nuc gate runs: the files every archive carries are
 #   there — LICENSE, at least one NOTICE under crates/ — and the package nectar is the command line;
 #   release/install-nectar.sh installs an archive packed as package packs it, refuses one altered
 #   after its checksum, and refuses a target SHA256SUMS does not name; the glibc
@@ -34,7 +34,7 @@
 #   the archive's name goes to GITHUB_ENV as ARCHIVE where that is set, and to stdout;
 # - sums <directory> writes SHA256SUMS of the archives in the directory.
 #
-# What the workflow itself has to hold, scripts/host/github/check-release-workflow.sh checks.
+# What the workflow itself has to hold, .github/scripts/check-release-workflow.sh checks.
 #
 # Usage:
 #     scripts/release.sh [notices | package <target> | sums <directory>]
@@ -53,11 +53,11 @@ TARGETS=(x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu x86_64-apple-darwin
 # hayagriva changes it, read which works and licences it names before this sum follows.
 STYLES_NOTICE_SHA256=c55d71b6d0b06bd6df5c0be804707430b8317550a6ec8ad8b140f2a0d0d798bc
 
-# shellcheck source-path=SCRIPTDIR source=lib/bash.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/bash.sh"
+# shellcheck source-path=SCRIPTDIR source=../.agents/lib/bash.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/bash.sh"
 
-# shellcheck source-path=SCRIPTDIR source=lib/root.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/root.sh"
+# shellcheck source-path=SCRIPTDIR source=../.agents/lib/root.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/root.sh"
 usage="scripts/release.sh [--root <dir>] [notices | package <target> | sums <directory>]"
 enter_root "${BASH_SOURCE[0]}" "$usage" "$@"
 set -- "${ARGS[@]}"

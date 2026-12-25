@@ -1,10 +1,9 @@
 name: Platforms
 
 # Builds, tests, and lints Nectar on macOS and Windows (OPS-nuc-gates-linux-platforms-report §6).
-# It
-# gates nothing: the one required check is the job of checks.yml, which runs on Linux. The
+# It gates nothing: the one required check is the job of checks.yml, which runs on Linux. The
 # maintainer reads this workflow's result before merging a pull request, and does not merge while
-# it is red. scripts/check-all.sh names it on a '# Not a gate:' line and runs the same scripts.
+# it is red. nuc.toml names it under not_gates, and nuc gate runs the same scripts.
 
 on:
   pull_request:

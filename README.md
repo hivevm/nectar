@@ -65,10 +65,10 @@ go, and `scripts/check-timed.sh` the timed tests after it, alone, as the pre-pus
 - **Lint:** `cargo fmt --all --check`,
   `cargo clippy --workspace --all-targets -- -D warnings` and
   `cargo deny --all-features check licenses bans sources`; the repository checks with
-  `scripts/check-all.sh`
+  `nuc gate`
 - **Run:** `cargo run -p nectar -- -C docs/guide serve`, then open http://127.0.0.1:1313/
 
-The `checks` job of [CI](.github/workflows/checks.yml) runs all of `scripts/check-all.sh` on Linux
+The `checks` job of [CI](.github/workflows/checks.yml) runs all of `nuc gate` on Linux
 and gates a merge. [Another workflow](.github/workflows/platforms.yml) runs
 `scripts/check-build.sh` and then `scripts/check-timed.sh` on macOS and Windows; it gates nothing,
 so its result is read before a merge. A release of Nectar is a tag
@@ -109,7 +109,7 @@ the print view, themes and every key of `nectar.toml` are described in the
 
 ## Template
 
-- **Template release:** v0.14.5 — the release of [NUC](https://github.com/hivevm/nuc) this
+- **Template release:** v0.15.0 — the release of [NUC](https://github.com/hivevm/nuc) this
   repository carries; a project moves the line when it takes up a later one
   ([NUC-releases-are-semver-tags §5](docs/adr/NUC-releases-are-semver-tags.md)).
 

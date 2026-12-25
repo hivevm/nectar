@@ -1,8 +1,37 @@
 # The nuc the git hooks hand their work to (NUC-hooks-run-nuc §3): the minimum release, at least
-# the one the shims under .githooks/ come from, and every hook/ rule of it, none of which a
-# project removes.
-minimum = "0.11.0"
+# the one the shims under .githooks/ come from, and the rules it runs: every hook/ rule of it, none
+# of which a project removes, and each rule of the list nuc carries for the template release.
+minimum = "0.12.0"
 rules = [
+  "boundary/core",
+  "budget/list",
+  "budget/size",
+  "devcontainer/definition",
+  "devcontainer/git-settings",
+  "devcontainer/lock",
+  "devcontainer/mount-path",
+  "devcontainer/nuc",
+  "devcontainer/settings",
+  "devcontainer/socket",
+  "docs/adr-header",
+  "docs/adr-identifiers",
+  "docs/adr-index",
+  "docs/adr-link-targets",
+  "docs/adr-refs",
+  "docs/adr-supersessions",
+  "docs/base-blobs",
+  "docs/check-lists",
+  "docs/check-tables",
+  "docs/links",
+  "docs/opens-no-issue",
+  "docs/project-layout",
+  "docs/prose-width",
+  "docs/section-refs",
+  "docs/skill-pointers",
+  "docs/template-identity",
+  "docs/template-release",
+  "github/opens-no-issue",
+  "github/template-identity",
   "hook/commit-docs",
   "hook/commit-on-main",
   "hook/concluded-merge-on-feat",
@@ -14,4 +43,73 @@ rules = [
   "hook/push-checks",
   "hook/push-fixups",
   "hook/push-to-main",
+  "hooks/pin",
+  "hooks/toml",
+  "shell/mode",
+  "traceability/citations",
+  "traceability/coverage",
+  "traceability/criteria",
+  "traceability/sensor-tests",
 ]
+
+# The checks the list does not carry, which nuc gate runs beside it: the self-tests of the scripts
+# under .agents/ and .github/scripts/, and ShellCheck on those scripts.
+
+[[check]]
+label = "Claim self-test"
+run = ["bash", ".agents/skills/work-tickets/test-claim.sh"]
+
+[[check]]
+label = "Normalize map self-test (skill)"
+run = ["bash", ".agents/skills/normalize/test-remap.sh"]
+
+[[check]]
+label = "Repository settings sensor self-test (adapter)"
+run = ["bash", ".github/scripts/test-sensor-repo-settings.sh"]
+
+[[check]]
+label = "ShellCheck"
+run = [
+  "shellcheck", "-x",
+  ".agents/lib/bash.sh", ".agents/lib/pin.sh", ".agents/lib/root.sh", ".agents/lib/selftest.sh",
+  ".agents/lib/ticket.sh",
+  ".agents/skills/normalize/remap.sh", ".agents/skills/normalize/test-remap.sh",
+  ".agents/skills/work-tickets/claim.sh", ".agents/skills/work-tickets/test-claim.sh",
+  ".github/scripts/sensor-repo-settings.sh", ".github/scripts/test-sensor-repo-settings.sh",
+]
+
+# Nectar's own checks (OPS-nuc-gates-linux-platforms-report and the ADRs each script's header
+# names). Each is bash, run without a shell between, and ShellCheck covers them all.
+
+[[check]]
+label = "Action references"
+run = ["bash", ".github/scripts/check-action-refs.sh"]
+
+[[check]]
+label = "Release workflow"
+run = ["bash", ".github/scripts/check-release-workflow.sh"]
+
+[[check]]
+label = "ShellCheck (Nectar)"
+run = [
+  "shellcheck", "-x",
+  "scripts/check-build.sh", "scripts/check-epub.sh", "scripts/check-timed.sh", "scripts/release.sh",
+  ".github/scripts/check-action-refs.sh", ".github/scripts/check-release-workflow.sh",
+  "release/install-nectar.sh", ".devcontainer/setup.sh",
+]
+
+[[check]]
+label = "Build, test, lint"
+run = ["bash", "scripts/check-build.sh"]
+
+[[check]]
+label = "EPUB conformance"
+run = ["bash", "scripts/check-epub.sh"]
+
+[[check]]
+label = "Release"
+run = ["bash", "scripts/release.sh"]
+
+[[check]]
+label = "Timed tests"
+run = ["bash", "scripts/check-timed.sh"]

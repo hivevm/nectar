@@ -1,4 +1,4 @@
-//! The check scripts that build Nectar, which scripts/check-all.sh runs side by side.
+//! The check scripts that build Nectar, which `nuc gate` runs side by side.
 //!
 //! Verifies: OPS-nuc-gates-linux-platforms-report
 
@@ -30,8 +30,8 @@ fn no_check_script_builds_nectar_by_itself() {
     assert!(read > 0, "no check script was read");
 }
 
-/// `nuc gate`, which the git hooks run, starts the timed tests beside the checks still running, and
-/// the wait of scripts/check-all.sh is none of its own. The stand-in for the gate has one other
+/// `nuc gate`, which the git hooks and CI run, starts the timed tests beside the checks still
+/// running, and knows no wait of its own. The stand-in for the gate has one other
 /// check, which ends only once check-timed.sh has looked for it or has started cargo.
 #[cfg(unix)]
 #[test]
