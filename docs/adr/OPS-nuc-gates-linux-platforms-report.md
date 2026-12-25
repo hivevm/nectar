@@ -91,9 +91,11 @@ None.
   alone, and exempts the workflow on macOS and Windows by a `# Not a gate:` line. Chosen with the
   take-up of template v0.13.3 and held to v0.14.5. It did not stand: template v0.15.0 removes the
   runner and every template script under `scripts/`.
-- **Stay on an older template release** — v0.13.0, the last without the rule of one job, or
-  v0.14.5, the last with the runner. Not chosen: every later release raises the question again,
-  and the template removes the runner's text from its `NUC-` ADRs in a later release.
+- **Stay on template v0.13.0, the last release without the rule of one job** — the job `build`
+  stays as it is. Not chosen: every later release raises the question again.
+- **Stay on template v0.14.5, the last release with the runner** — the runner stays the gate. Not
+  chosen: every later release raises the question again, and the template removes the runner's
+  text from its `NUC-` ADRs in a later release.
 - **Keep a runner of Nectar's own under `scripts/`** — a copy of `check-all.sh` that calls
   `nuc gate` and the build. Not chosen: `github/check-lists` holds the gate job to the one step
   `nuc gate --ci`, and a second list of checks drifts from `nuc.toml`.
