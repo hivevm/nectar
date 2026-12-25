@@ -11,7 +11,6 @@ shows that it fails on any of them:
 
 The review of the take-up of NUC v0.13.3 named the gap (the hand-off 88786d5, *Unsure*). The
 release workflow runs only on a tag, so this check is the one place a broken release shows before
-a tag is pushed. No run is known in which the check passed while broken. The design revision of
-2026-12-25 filed it as a ticket, and the human moved it here.
+a tag is pushed. No run is known in which the check passed while broken.
 
 Where: `.github/scripts/check-release-workflow.sh`, and the `[[check]]` tables of `nuc.toml`.
