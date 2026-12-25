@@ -129,6 +129,9 @@ None.
 - nuc-tools v0.13.0 — <https://github.com/hivevm/nuc-tools/releases/tag/v0.13.0> and the README
   of hivevm/nuc-tools, read on 2026-12-25: the key `not_gates`, the rule `checks/declared`, and
   the form of a `[[check]]` table.
+- The ADR of hivevm/nuc-tools that names the workflows that are no gate in `nuc.toml` —
+  <https://github.com/hivevm/nuc-tools/tree/v0.13.0/docs/adr>, read on 2026-12-25: its *Out of
+  scope* leaves the scripts that a workflow under `not_gates` runs unchecked.
 - NUC v0.13.1 to v0.13.3 — <https://github.com/hivevm/nuc/releases>: the rule of one gate job,
   carried over from the superseded ADR.
 - Rust's own documentation practice, *rustdoc* doctests —
