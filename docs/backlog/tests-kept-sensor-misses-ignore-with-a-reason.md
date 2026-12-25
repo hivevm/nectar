@@ -11,3 +11,5 @@ hivevm/nuc-tools and reaches Nectar with a nuc release.
 
 Where: the marker for `rs` of the tests-kept sensor in hivevm/nuc-tools, which ported the MARKERS
 table of the template's `scripts/sensor-tests-kept.sh` of v0.14.5.
+
+Reported upstream as <https://github.com/hivevm/nuc-tools/issues/219>, filed on 2026-12-25.

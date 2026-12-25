@@ -9,3 +9,5 @@ A check could decide that. The ADR names it as a follow-up, a finding to
 send upstream to hivevm/nuc-tools.
 
 Where: the rule `github/check-lists` of hivevm/nuc-tools, which reads `not_gates`.
+
+Reported upstream as <https://github.com/hivevm/nuc-tools/issues/220>, filed on 2026-12-25.
