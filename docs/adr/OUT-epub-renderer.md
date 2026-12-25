@@ -143,12 +143,11 @@ on the block writer of the website.
 - Negative / trade-offs: `nectar-html` grows by a third renderer. The block writer carries a mode
   for well-formed XML beside its HTML. Without `SOURCE_DATE_EPOCH`, `dcterms:modified` is not a
   real date. A project that enables the output pays for it in each rebuild under `nectar serve`, and
-  the user guide enabling it makes Q-4 measure that cost. The checks gain a Java program, as the
-  environment already has for PlantUML; this is a dev-only tool, not the JVM tool chain the
-  Non-Goals rule out.
+  the user guide enabling it makes Q-4 measure that cost. Q-4 holds with the output on in the user
+  guide, as its test measures. The checks gain a Java program, as the environment already has for
+  PlantUML; this is a dev-only tool, not the JVM tool chain the Non-Goals rule out.
 - Follow-ups: a setting for the language of the website and the print view, which still hard-code
-  `en`; EPUB from `nectar build <file>`. Q-4 holds with the output on in the user guide, as its
-  test measures.
+  `en`; EPUB from `nectar build <file>`.
 
 ## Enforcement
 
