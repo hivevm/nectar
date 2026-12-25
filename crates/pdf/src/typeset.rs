@@ -69,8 +69,7 @@ fn paper(size: &str) -> Result<String, String> {
 
 fn is_iso_paper(name: &str) -> bool {
     let mut chars = name.chars();
-    matches!(chars.next(), Some('a' | 'b' | 'c'))
-        && chars.as_str().parse::<u8>().is_ok_and(|n| n <= 10)
+    matches!(chars.next(), Some('a'..='c')) && chars.as_str().parse::<u8>().is_ok_and(|n| n <= 10)
 }
 
 /// CSS margin shorthand with one to four lengths.
