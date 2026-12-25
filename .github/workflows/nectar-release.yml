@@ -63,7 +63,7 @@ jobs:
         with:
           name: notices
           path: target/notices
-      # scripts/release.sh builds and packs, as check-all.sh checks what it packs
+      # scripts/release.sh builds and packs, as nuc gate checks what it packs
       # (NUC-checks-are-bash).
       - name: Build and package
         shell: bash

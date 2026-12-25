@@ -3,12 +3,11 @@
 # Check: the timed tests, those `cargo test` leaves out with #[ignore], run alone and one after
 # another, and at least one of them. A bound in milliseconds, such as Q-4's rebuild in under
 # 200 ms, holds only on a machine that runs nothing else beside the test: the parallel tests of
-# scripts/check-build.sh and the other checks of scripts/check-all.sh decide the timing as much as
-# the code. So check-all.sh starts this script only once every other check has finished, and
-# .github/workflows/platforms.yml runs it after scripts/check-build.sh
-# (OPS-linux-gates-platforms-report). The git hooks run the list of check-all.sh by 'nuc gate',
-# which starts the checks in order but knows no wait between them, so under it this script waits
-# itself, until the gate has no other check running.
+# scripts/check-build.sh and the other checks of 'nuc gate' decide the timing as much as the code.
+# nuc gate, which the git hooks and CI run, starts the checks of nuc.toml in order but knows no
+# wait between them, so under it this script waits itself, until the gate has no other check
+# running. .github/workflows/platforms.yml runs it after scripts/check-build.sh
+# (OPS-nuc-gates-linux-platforms-report).
 #
 # Needs cargo on PATH, as scripts/check-build.sh does, and ps for the wait under 'nuc gate'. The ps
 # of Git for Windows cannot name a parent, so there the script does not wait.
@@ -18,11 +17,11 @@
 
 set -uo pipefail
 
-# shellcheck source-path=SCRIPTDIR source=lib/bash.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/bash.sh"
+# shellcheck source-path=SCRIPTDIR source=../.agents/lib/bash.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/bash.sh"
 
-# shellcheck source-path=SCRIPTDIR source=lib/root.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/root.sh"
+# shellcheck source-path=SCRIPTDIR source=../.agents/lib/root.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/root.sh"
 usage="scripts/check-timed.sh [--root <dir>]"
 enter_root "${BASH_SOURCE[0]}" "$usage" "$@"
 set -- "${ARGS[@]}"

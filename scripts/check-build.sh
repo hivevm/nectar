@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 #
-# Builds, tests and lints Nectar (OPS-linux-gates-platforms-report).
+# Builds, tests and lints Nectar (OPS-nuc-gates-linux-platforms-report).
 #
-# The one script behind the Build, Test & Run section of README.md: scripts/check-all.sh runs it
-# before a push, in CI too, and .github/workflows/platforms.yml runs it on macOS and Windows. Every
-# step runs even after an earlier one fails, so a single run reports everything that is wrong.
+# The one script behind the Build, Test & Run section of README.md: nuc gate runs it by its table
+# in nuc.toml before a push, in CI too, and .github/workflows/platforms.yml runs it on macOS and
+# Windows. Every step runs even after an earlier one fails, so a single run reports everything that
+# is wrong.
 #
 # - rustfmt and Clippy, with every warning denied, rustc's dead_code lint among them;
 # - the tests of the workspace, but the timed ones, which scripts/check-timed.sh runs alone;
@@ -30,11 +31,11 @@
 
 set -uo pipefail
 
-# shellcheck source-path=SCRIPTDIR source=lib/bash.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/bash.sh"
+# shellcheck source-path=SCRIPTDIR source=../.agents/lib/bash.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/bash.sh"
 
-# shellcheck source-path=SCRIPTDIR source=lib/root.sh
-source "$(dirname "${BASH_SOURCE[0]}")/lib/root.sh"
+# shellcheck source-path=SCRIPTDIR source=../.agents/lib/root.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/root.sh"
 usage="scripts/check-build.sh [--root <dir>]"
 enter_root "${BASH_SOURCE[0]}" "$usage" "$@"
 set -- "${ARGS[@]}"

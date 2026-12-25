@@ -29,8 +29,8 @@ project's files, images from the web, external programs for diagrams, and the br
 ([ARCH-core-owns-its-ports](adr/ARCH-core-owns-its-ports.md)).
 
 The repository's own checks are split the same way. What GitHub reads and the scripts that call
-it are an adapter, `.github/` and `scripts/host/github/`. The other scripts and their library, the
-git hooks, and the scripts of the skills need git and bash alone
+it are an adapter, `.github/` with `.github/scripts/`. The checks, the git hooks, and the scripts
+of the skills with their library need git and bash alone
 ([NUC-host-is-an-adapter](adr/NUC-host-is-an-adapter.md)). The hooks hand their work to `nuc` where
 it is installed ([NUC-hooks-run-nuc](adr/NUC-hooks-run-nuc.md)).
 
@@ -98,8 +98,8 @@ command line per target, Linux on `ubuntu-22.04` against glibc 2.35, packs each 
 `LICENSE` and one `NOTICE` of the bundled works and those crates, writes `SHA256SUMS`, attests
 every archive and publishes the release. `release/install-nectar.sh` fetches one version's archive
 for the host and installs it only when it matches the checksums its caller carries;
-`scripts/check-all.sh` runs `scripts/release.sh` without a command to test the packing
+`nuc gate` runs `scripts/release.sh` without a command to test the packing
 and the installer before a tag is pushed
 ([OPS-release-archives-attested](adr/OPS-release-archives-attested.md)). The user guide in
 `docs/guide/` is the project the checks build
-([OPS-linux-gates-platforms-report](adr/OPS-linux-gates-platforms-report.md)).
+([OPS-nuc-gates-linux-platforms-report](adr/OPS-nuc-gates-linux-platforms-report.md)).

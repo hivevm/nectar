@@ -12,8 +12,7 @@ when an ADR is written, how it is developed, who flips its status, and that an a
 immutable. [NUC-adrs-are-named-by-category](NUC-adrs-are-named-by-category.md) decides how it is
 named, cited, superseded, and indexed. [NUC-base-is-fixed](NUC-base-is-fixed.md) decides the fixed
 base. This section carries only the mechanics of the record;
-[`scripts/check-docs.sh`](../../scripts/check-docs.sh) names in its header which of them it
-verifies.
+the rules `docs/adr-` hold them.
 
 - **File.** Copy [`template.md`](template.md) to `<CAT>-<slug>.md` and head it
   `# <CAT>-<slug>: <title>`, the category from the [list](#categories). The identifier follows
@@ -69,8 +68,7 @@ is the table a session reads.
 | ADR | Title | Applies to | Status |
 |-----|-------|------------|--------|
 | [SEC-actions-pinned-by-sha](SEC-actions-pinned-by-sha.md) | The workflows reference every action by its full commit SHA, kept current by Dependabot | every `uses:` line under `.github/workflows/`, `.github/dependabot.yml`, and `scripts/check-all.sh` | 🟢 accepted |
-| [OPS-nuc-gates-linux-platforms-report](OPS-nuc-gates-linux-platforms-report.md) | Cargo builds, tests and lints Nectar by checks nuc gate runs; CI gates a merge on Linux and reports on macOS and Windows | `Cargo.toml`, `deny.toml`, `nuc.toml`, `scripts/check-build.sh`, `scripts/check-timed.sh`, `.github/workflows/checks.yml`, the workflow that builds on macOS and Windows, the Build, Test & Run section of `README.md`, `docs/guide/`, and the tests that measure Q-2, Q-3 and Q-4 | 🟡 proposed |
-| [OPS-linux-gates-platforms-report](OPS-linux-gates-platforms-report.md) | Cargo builds, tests and lints Nectar by scripts every push runs; CI gates a merge on Linux and reports on macOS and Windows | `Cargo.toml`, `deny.toml`, `scripts/check-build.sh`, `scripts/check-timed.sh`, `scripts/check-all.sh`, `.github/workflows/checks.yml`, the workflow that builds on macOS and Windows, the Build, Test & Run section of `README.md`, `docs/guide/`, and the tests that measure Q-2, Q-3 and Q-4 | 🟢 accepted |
+| [OPS-nuc-gates-linux-platforms-report](OPS-nuc-gates-linux-platforms-report.md) | Cargo builds, tests and lints Nectar by checks nuc gate runs; CI gates a merge on Linux and reports on macOS and Windows | `Cargo.toml`, `deny.toml`, `nuc.toml`, `scripts/check-build.sh`, `scripts/check-timed.sh`, `.github/workflows/checks.yml`, the workflow that builds on macOS and Windows, the Build, Test & Run section of `README.md`, `docs/guide/`, and the tests that measure Q-2, Q-3 and Q-4 | 🟢 accepted |
 | [OPS-release-archives-attested](OPS-release-archives-attested.md) | A Nectar release is archives built against glibc 2.35, their checksums and a provenance attestation for each, and the repository carries the installer that verifies them | `.github/workflows/nectar-release.yml`, `scripts/release.sh`, `release/install-nectar.sh` and the check that tests it, and every installer outside this repository that takes a Nectar release, such as the Dev Container Feature of `hivevm/features` | 🟢 accepted |
 | [OPS-crate-notices-by-cargo-about](OPS-crate-notices-by-cargo-about.md) | cargo-about writes the notices of the Rust crates into the NOTICE of each release archive | `scripts/release.sh`, `scripts/host/github/check-release-workflow.sh`, `.github/workflows/nectar-release.yml`, the configuration of cargo-about and the texts under `release/`, its installation in `.devcontainer/setup.sh` and `.github/workflows/checks.yml`, and every change of the crates the binary compiles in | 🟢 accepted |
 | [API-render-runs-one-engine](API-render-runs-one-engine.md) | `nectar render` runs one code engine on one text | the command line in `crates/cli/`, its `render` command and its arguments, and the tests in `crates/cli/tests/render.rs` | 🟢 accepted |
@@ -95,4 +93,5 @@ flips its status.
 
 | ADR | Title | Applies to | Status |
 |-----|-------|------------|--------|
+| [OPS-linux-gates-platforms-report](OPS-linux-gates-platforms-report.md) | Cargo builds, tests and lints Nectar by scripts every push runs; CI gates a merge on Linux and reports on macOS and Windows | `Cargo.toml`, `deny.toml`, `scripts/check-build.sh`, `scripts/check-timed.sh`, `scripts/check-all.sh`, `.github/workflows/checks.yml`, the workflow that builds on macOS and Windows, the Build, Test & Run section of `README.md`, `docs/guide/`, and the tests that measure Q-2, Q-3 and Q-4 | ⚪ superseded by OPS-nuc-gates-linux-platforms-report |
 | [OPS-cargo-clippy-deny-toolchain](OPS-cargo-clippy-deny-toolchain.md) | Cargo builds and tests Nectar, rustfmt, Clippy and cargo-deny are its first sensors, run by one script, and the user guide is the project the checks build | `Cargo.toml`, `deny.toml`, `scripts/check-build.sh`, `scripts/check-all.sh`, the `build` job of `.github/workflows/checks.yml`, the Build, Test & Run section of `README.md`, `docs/guide/`, and the tests that measure Q-2, Q-3 and Q-4 | ⚪ superseded by OPS-linux-gates-platforms-report |
