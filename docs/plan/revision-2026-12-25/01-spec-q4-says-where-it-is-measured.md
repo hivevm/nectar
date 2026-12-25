@@ -46,8 +46,9 @@ Accepted ADRs whose basis this moves, for the human to judge
   decides Q-4 any more.
 
 Draft A leaves all three clauses standing. Draft B needs an ADR that supersedes
-OPS-nuc-gates-linux-platforms-report, through the `propose-adr` skill, and it moves the basis of
-NUC-decisions-cite-tests §5.
+OPS-nuc-gates-linux-platforms-report, through the `propose-adr` skill. Since under draft B no test
+decides Q-4, that ADR must also narrow NUC-decisions-cite-tests §5 for Q-4
+([NUC-documents-are-fixed §2](../../adr/NUC-documents-are-fixed.md)).
 
 The revision found no other accepted ADR that either draft contradicts. That is a claim for the
 human to check.
