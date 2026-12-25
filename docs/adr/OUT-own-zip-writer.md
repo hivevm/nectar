@@ -50,8 +50,8 @@ We will pack the EPUB container with a ZIP writer of our own in `nectar-html`, o
   that must have a fixed layout, without extra fields, would still have to be tested byte by byte.
 - **Stored entries only** — EPUB 3.3 allows them, and only `crc32fast` remains as a dependency; no
   time goes to compression under Q-4. Not chosen: the text of a book is several times larger
-  without compression, and Deflate costs one call. It stays the fallback if the first ticket shows
-  that compression endangers Q-4.
+  without compression, and Deflate costs one call. It stays the fallback should compression
+  endanger Q-4.
 - **`flate2` directly** — the usual interface to Deflate, already in the graph. Not chosen: it
   adds a layer of streams and backends over the `miniz_oxide` it calls, for one function on a
   buffer.

@@ -15,12 +15,12 @@ archive, built on the pinned `ubuntu-24.04-arm`, needs 2.39 and fails on Debian 
 Ubuntu 22.04 (2.35). The interface named the targets then, but no glibc they need, so nothing
 caught it before the release.
 
-The maintainer wants Nectar installable as a Dev Container Feature,
-`ghcr.io/hivevm/features/nectar`,
-next to `nuc` in `hivevm/features`. That repository takes a tool's release only after it checked
-every binary against the release's `SHA256SUMS` and verified each binary's build-provenance
-attestation against the tool's release workflow; its Feature then installs the version it names
-and checks it against the checksums it carries. It never builds a tool itself.
+A Dev Container Feature, `ghcr.io/hivevm/features/nectar`, installs Nectar next to `nuc` in
+`hivevm/features`, as the [specification](../SPECIFICATION.md#constraints) has it. That
+repository takes a tool's release only after it checked every binary against the release's
+`SHA256SUMS` and verified each binary's build-provenance attestation against the tool's release
+workflow; its Feature then installs the version it names and checks it against the checksums it
+carries. It never builds a tool itself.
 
 A tag `nectar-v*` runs `nectar-release.yml`, which builds the command line for five targets with
 `scripts/release.sh`, packs each into `nectar-<version>-<target>.tar.gz`, or `.zip` for Windows,
@@ -123,11 +123,16 @@ further targets; signing beyond the attestation, such as Sigstore bundles beside
 
 ## Enforcement
 
-A check under `scripts/`, run by `scripts/check-all.sh`, packs an archive for the host as
-`scripts/release.sh package` does, writes its `SHA256SUMS`, and runs `release/install-nectar.sh`
-against it from a `file://` base: the binary is installed and runs; with an archive altered after
-the checksum it fails and installs nothing; with a host target no line names it fails. The check
-also fails when `nectar-release.yml` does not attest the archives with
-`actions/attest-build-provenance` by a commit SHA, or builds a Linux target on a runner other
-than `ubuntu-22.04` or `ubuntu-22.04-arm`. `scripts/release.sh package` fails for a Linux target
-whose binary needs a glibc newer than 2.35. All cite this ADR with a `Verifies:` marker.
+`nuc gate` runs two checks by their `[[check]]` tables of `nuc.toml`. Both cite this ADR with a
+`Verifies:` marker.
+
+- `scripts/release.sh` without a command packs an archive for the host as
+  `scripts/release.sh package` does, writes its `SHA256SUMS`, and runs `release/install-nectar.sh`
+  against it from a `file://` base. The binary is installed and runs. With an archive altered
+  after the checksum, the installer fails and installs nothing. With a host target no line names,
+  it fails.
+- `.github/scripts/check-release-workflow.sh` fails when `nectar-release.yml` does not attest the
+  archives with `actions/attest-build-provenance` by a commit SHA, or builds a Linux target on a
+  runner other than `ubuntu-22.04` or `ubuntu-22.04-arm`.
+
+`scripts/release.sh package` fails for a Linux target whose binary needs a glibc newer than 2.35.

@@ -3,7 +3,7 @@
 - **Status:** 🟢 accepted
 - **Date:** 2026-12-19
 - **Deciders:** Markus Brigl
-- **Applies to:** `scripts/release.sh`, `scripts/host/github/check-release-workflow.sh`, `.github/workflows/nectar-release.yml`, the configuration of cargo-about and the texts under `release/`, its installation in `.devcontainer/setup.sh` and `.github/workflows/checks.yml`, and every change of the crates the binary compiles in
+- **Applies to:** `scripts/release.sh`, `.github/scripts/check-release-workflow.sh`, `.github/workflows/nectar-release.yml`, the configuration of cargo-about and the texts under `release/`, its installation in `.devcontainer/setup.sh` and `.github/workflows/checks.yml`, and every change of the crates the binary compiles in
 
 ## Context
 
@@ -15,7 +15,8 @@ notice in a binary distribution. The archive carries none of these.
 
 The specification asks that every dependency carries a licence compatible with BSD-3-Clause.
 `cargo deny` checks that
-([OPS-linux-gates-platforms-report §2](OPS-linux-gates-platforms-report.md)). It writes no notices.
+([OPS-nuc-gates-linux-platforms-report §2](OPS-nuc-gates-linux-platforms-report.md)). It writes no
+notices.
 
 A trial on 2026-12-19 with cargo-about 0.9.3 and the `Cargo.lock` of that day showed these facts:
 
@@ -116,15 +117,16 @@ None.
 - Negative / trade-offs: the `NOTICE` grows by about 0.64 MB. An update of Typst, `i_key_sort` or
   `roughr` has to bring the text the repository carries up to date.
 - Negative / trade-offs: cargo-about lists procedural macros too, which no binary holds.
-- Follow-ups: the citation styles of `hayagriva`, which Typst compiles in, are under CC BY-SA 3.0.
-  The licence field of the crate does not say so, and `cargo deny` does not see it. Whether the
-  specification allows them is a decision of its own. `citationberg` holds such works in its tests
-  only.
+- Follow-ups: none. The citation styles of `hayagriva`, which Typst compiles in, are under
+  CC BY-SA 3.0. The licence field of the crate does not say so, and `cargo deny` does not see it.
+  [OUT-citation-styles-by-sa](OUT-citation-styles-by-sa.md) decides them. `citationberg` holds
+  such works in its tests only.
 
 ## Enforcement
 
-`scripts/release.sh` without a command, which `scripts/check-all.sh` runs, cites this ADR with a
-`Verifies:` marker. It writes the notices for all targets in one run and fails in these cases:
+`scripts/release.sh` without a command, which `nuc gate` runs by its `[[check]]` table, cites this
+ADR with a `Verifies:` marker. It writes the notices for all targets in one run and fails in these
+cases:
 
 - cargo-about finds no licence for a crate, or one that is not accepted;
 - a text holds a placeholder of a standard text, such as `<year>`, `<owner>` or
@@ -134,7 +136,8 @@ None.
 - the repository carries a text for a crate, or for a version of it, that no target compiles in;
 - `package` accepts a target without its notices.
 
-`scripts/host/github/check-release-workflow.sh` cites this ADR too. It fails where the version of
-cargo-about differs between the Dev Container, `checks.yml` and `nectar-release.yml`.
+`.github/scripts/check-release-workflow.sh`, which `nuc gate` runs likewise, cites this ADR too.
+It fails where the version of cargo-about differs between the Dev Container, `checks.yml` and
+`nectar-release.yml`.
 
 **Not mechanically decidable:** whether the notices meet each licence in law, which no test reads.

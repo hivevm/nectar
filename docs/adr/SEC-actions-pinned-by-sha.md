@@ -3,7 +3,7 @@
 - **Status:** 🟢 accepted
 - **Date:** 2026-10-25
 - **Deciders:** Markus Brigl
-- **Applies to:** every `uses:` line under `.github/workflows/`, `.github/dependabot.yml`, and `scripts/check-all.sh`
+- **Applies to:** every `uses:` line under `.github/workflows/`, `.github/dependabot.yml`, and `.github/scripts/check-action-refs.sh`
 
 ## Context
 
@@ -56,7 +56,10 @@ specification names no credential beyond the workflow's own token.
 
 ## Enforcement
 
-`scripts/sensor-action-refs.sh --require sha` runs in `scripts/check-all.sh` and in the `sensors`
-job of `checks.yml`, beside a comment that cites this ADR with a
-`Verifies: SEC-actions-pinned-by-sha` marker; it fails on any action not referenced by a full SHA
-and on a missing `github-actions` entry in `.github/dependabot.yml`.
+`.github/scripts/check-action-refs.sh` cites this ADR with a `Verifies:` marker. It runs
+`nuc sense action-refs --require sha`, and `nuc gate` runs it by its `[[check]]` table of
+`nuc.toml`, locally and in the one job of `checks.yml`. It fails on any action not referenced by a
+full SHA.
+
+**Not mechanically decidable:** that `.github/dependabot.yml` keeps its `github-actions` entry. No
+check reads it, so the review holds it.
