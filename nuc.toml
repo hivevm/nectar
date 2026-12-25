@@ -117,6 +117,8 @@ run = ["bash", "scripts/check-epub.sh"]
 label = "Release"
 run = ["bash", "scripts/release.sh"]
 
+# Last of the tables: scripts/check-timed.sh waits only for the checks started before it
+# (OPS-nuc-gates-linux-platforms-report §4).
 [[check]]
 label = "Timed tests"
 run = ["bash", "scripts/check-timed.sh"]

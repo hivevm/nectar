@@ -4,8 +4,8 @@
 #
 # The one script behind the Build, Test & Run section of README.md: nuc gate runs it by its table
 # in nuc.toml before a push, in CI too, and .github/workflows/platforms.yml runs it on macOS and
-# Windows. Every
-# step runs even after an earlier one fails, so a single run reports everything that is wrong.
+# Windows. Every step runs even after an earlier one fails, so a single run reports everything that
+# is wrong.
 #
 # - rustfmt and Clippy, with every warning denied, rustc's dead_code lint among them;
 # - the tests of the workspace, but the timed ones, which scripts/check-timed.sh runs alone;

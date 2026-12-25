@@ -29,8 +29,8 @@ project's files, images from the web, external programs for diagrams, and the br
 ([ARCH-core-owns-its-ports](adr/ARCH-core-owns-its-ports.md)).
 
 The repository's own checks are split the same way. What GitHub reads and the scripts that call
-it are an adapter, `.github/` with `.github/scripts/`. The other scripts and their library, the
-git hooks, and the scripts of the skills need git and bash alone
+it are an adapter, `.github/` with `.github/scripts/`. The checks, the git hooks, and the scripts
+of the skills with their library need git and bash alone
 ([NUC-host-is-an-adapter](adr/NUC-host-is-an-adapter.md)). The hooks hand their work to `nuc` where
 it is installed ([NUC-hooks-run-nuc](adr/NUC-hooks-run-nuc.md)).
 

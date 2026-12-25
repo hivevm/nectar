@@ -37,8 +37,8 @@ EOF
 sudo chmod 755 /usr/local/bin/plantuml
 
 # cargo-deny checks the licences and the crates of the workspace
-# (OPS-nuc-gates-linux-platforms-report);
-# the release archive for the container's architecture, pinned by checksum.
+# (OPS-nuc-gates-linux-platforms-report); the release archive for the container's architecture,
+# pinned by checksum.
 CARGO_DENY_VERSION=0.20.2
 case "$(uname -m)" in
   x86_64) CARGO_DENY_ARCH=x86_64 CARGO_DENY_SHA256=9f12ed4c49936e09b48bf862b595cde2fe64fcbd9d74dfacac6131ca824c8d5f ;;
