@@ -4,7 +4,6 @@
 - **Date:** 2026-12-25
 - **Deciders:** Markus Brigl
 - **Applies to:** `Cargo.toml`, `deny.toml`, `nuc.toml`, `scripts/check-build.sh`, `scripts/check-timed.sh`, `.github/workflows/checks.yml`, the workflow that builds on macOS and Windows, the Build, Test & Run section of `README.md`, `docs/guide/`, and the tests that measure Q-2, Q-3 and Q-4
-- **Supersedes:** [OPS-linux-gates-platforms-report](OPS-linux-gates-platforms-report.md)
 - **Role:** toolchain
 
 ## Context
@@ -16,17 +15,16 @@ maintainer works with one coding agent. Q-1 keeps the core and the renderers fre
 process, thread and async runtime APIs. G-8 has the crates that must run in WebAssembly build and
 link for `wasm32-unknown-unknown`.
 
-[OPS-linux-gates-platforms-report](OPS-linux-gates-platforms-report.md) gates a merge on the
-runner `scripts/check-all.sh` in one job on Linux, and reports macOS and Windows. It names the
-build by a `run` line of the runner and exempts the workflow on macOS and Windows by a
-`# Not a gate:` line of it. Template release v0.15.0 removes the runner and every template
-script under `scripts/`. From then on, `nuc gate` runs the checks of the template release as its
-own ports. A project declares its own checks as `[[check]]` tables of `nuc.toml`. nuc 0.13.0
-reads the workflows that are no gate from the key `not_gates` of `nuc.toml`. The rule
-`github/check-lists` holds no job of such a workflow to the gate.
+The template allows the host's CI one job that gates a merge
+([NUC-host-is-an-adapter §4](NUC-host-is-an-adapter.md)). `nuc gate` runs the checks of the template
+release as nuc's own ports. A project declares its own checks as `[[check]]` tables of
+`nuc.toml`, and nuc reads the workflows that are no gate from the key `not_gates` there. The rule
+`github/check-lists` holds no job of such a workflow to the gate. Nectar's own checks are bash
+scripts under `scripts/` and `.github/scripts/`.
 
-The substance stands: one gate on Linux, and a report on macOS and Windows. Only the mechanism
-moves. Nectar's own scripts stay bash under `scripts/`.
+A matrix over the three systems would run every check of the template on each. The template's
+catalogue keeps the entries of such a matrix on Linux. Nobody has run the template's checks on
+macOS or Windows here.
 
 The checks need a project to build, and the quality goals Q-2, Q-3 and Q-4 need one to be measured
 on. Nectar's own user guide is what writers read. A second sample next to it drifts apart from it.
@@ -88,16 +86,28 @@ None.
 
 ## Alternatives considered
 
-- **Stay on template v0.14.5, the last release with the runner** — the decision before this one
-  stays as it is. Not chosen: every later release raises the question again, and the template
-  removes the runner's text from its `NUC-` ADRs in a later release.
+- **The template's runner `scripts/check-all.sh` as the gate** — the job on Linux calls the
+  runner, which runs `scripts/check-build.sh` by a `run` line and `scripts/check-timed.sh` last and
+  alone, and exempts the workflow on macOS and Windows by a `# Not a gate:` line. Chosen with the
+  take-up of template v0.13.3 and held to v0.14.5. It did not stand: template v0.15.0 removes the
+  runner and every template script under `scripts/`.
+- **Stay on template v0.13.0, the last release without the rule of one job** — the job `build`
+  stays as it is. Not chosen: every later release raises the question again.
+- **Stay on template v0.14.5, the last release with the runner** — the runner stays the gate. Not
+  chosen: every later release raises the question again, and the template removes the runner's
+  text from its `NUC-` ADRs in a later release.
 - **Keep a runner of Nectar's own under `scripts/`** — a copy of `check-all.sh` that calls
   `nuc gate` and the build. Not chosen: `github/check-lists` holds the gate job to the one step
   `nuc gate --ci`, and a second list of checks drifts from `nuc.toml`.
+- **A job `build` of `checks.yml` on Linux, macOS and Windows, each a required check** — the
+  build beside the template's checks, run by the runner before a push. Chosen until the take-up
+  of template v0.13.3. It did not stand: from v0.13.1 the template allows one CI job that gates a
+  merge, and a check of the template fails on every other.
 - **The job `checks` as a matrix over Linux, macOS and Windows** — all three stay required checks.
   Not chosen: every check of the template runs three times, the template advises against entries
-  off Linux, and whether its checks pass on macOS and Windows is untested. Carried over from the
-  superseded ADR.
+  off Linux, and whether its checks pass on macOS and Windows is untested.
+- **`nectar.yml` next to `checks.yml`** — the matrix kept in its own workflow, as Nectar started.
+  Not chosen: two places for the same commands, and the pre-push hook would still not run them.
 - **The build steps as `[[check]]` tables of their own**, one per Cargo command. Not chosen: the
   workflow on macOS and Windows would repeat each command, and the steps would drift between the
   two.
@@ -132,13 +142,12 @@ None.
 - The ADR of hivevm/nuc-tools that names the workflows that are no gate in `nuc.toml` —
   <https://github.com/hivevm/nuc-tools/tree/v0.13.0/docs/adr>, read on 2026-12-25: its *Out of
   scope* leaves the scripts that a workflow under `not_gates` runs unchecked.
-- NUC v0.13.1 to v0.13.3 — <https://github.com/hivevm/nuc/releases>: the rule of one gate job,
-  carried over from the superseded ADR.
+- NUC v0.13.1 to v0.13.3 — <https://github.com/hivevm/nuc/releases>: the rule of one gate job.
 - Rust's own documentation practice, *rustdoc* doctests —
   <https://doc.rust-lang.org/rustdoc/write-documentation/documentation-tests.html>: the examples
-  readers see are the ones the tests run. Carried over likewise.
+  readers see are the ones the tests run.
 - Birgitta Böckeler, *Sensors for coding agents* —
-  <https://martinfowler.com/articles/sensors-for-coding-agents.html>. Carried over likewise.
+  <https://martinfowler.com/articles/sensors-for-coding-agents.html>.
 - cargo-deny — <https://github.com/EmbarkStudios/cargo-deny>: the `licenses` and `bans` checks.
 - Clippy lints — <https://rust-lang.github.io/rust-clippy/master/>.
 

@@ -173,7 +173,7 @@ rediscovered as a rejected alternative in an ADR.
   archive carries a notice that names both and where their sources are.
 - One maintainer works with one coding agent.
 - Nectar is distributed as binaries in GitHub releases, with SHA-256 checksums; not on crates.io
-  and not on npm. A Dev Container Feature that installs these binaries may follow.
+  and not on npm. A Dev Container Feature of `hivevm/features` installs these binaries.
 
 ## Threats & Forbidden Actions
 

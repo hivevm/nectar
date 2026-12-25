@@ -7,10 +7,8 @@
 
 ## Context
 
-The specification keeps EPUB out today. The maintainer has decided to make it a full third output,
-and a specification change drafted with this ADR lands that decision. It adds G-13, drops EPUB from
-the Non-Goals, and extends G-4, G-9 and Q-2 to the new output. This ADR rests on that change and
-binds nothing until it has landed ([`AGENTS.md` §3](../../AGENTS.md#3-adr-rules), rule 7).
+The specification makes EPUB a full third output. G-13 asks for it, and G-4, G-9 and Q-2 extend to
+it. The Non-Goals no longer rule it out. This ADR rests on that part of the specification.
 
 The forces, against what the code and EPUB 3.3 say:
 
@@ -145,12 +143,11 @@ on the block writer of the website.
 - Negative / trade-offs: `nectar-html` grows by a third renderer. The block writer carries a mode
   for well-formed XML beside its HTML. Without `SOURCE_DATE_EPOCH`, `dcterms:modified` is not a
   real date. A project that enables the output pays for it in each rebuild under `nectar serve`, and
-  the user guide enabling it makes Q-4 measure that cost. The checks gain a Java program, as the
-  environment already has for PlantUML; this is a dev-only tool, not the JVM tool chain the
-  Non-Goals rule out.
+  the user guide enabling it makes Q-4 measure that cost. Q-4 holds with the output on in the user
+  guide, as its test measures. The checks gain a Java program, as the environment already has for
+  PlantUML; this is a dev-only tool, not the JVM tool chain the Non-Goals rule out.
 - Follow-ups: a setting for the language of the website and the print view, which still hard-code
-  `en`; EPUB from `nectar build <file>`; whether Q-4 still holds with the output on, measured by the
-  first ticket.
+  `en`; EPUB from `nectar build <file>`.
 
 ## Enforcement
 
@@ -168,10 +165,10 @@ on the block writer of the website.
 - `crates/cli/tests/build.rs` must fail when `SOURCE_DATE_EPOCH` does not set the value, when a
   malformed value exits zero for a project that enables the output, when it exits non-zero for a
   project that does not, and when `nectar build <file>` writes an EPUB.
-- A new script `scripts/check-epub.sh` must build the user guide and a fixture and run EPUBCheck
-  on their EPUBs. The fixture must hold every case a finding of EPUBCheck has shown so far.
-  EPUBCheck is pinned by version and checksum, and any error fails the script.
-  `scripts/check-all.sh` and `.github/workflows/checks.yml` must run it.
+- `scripts/check-epub.sh` must build the user guide and a fixture and run EPUBCheck on their
+  EPUBs. The fixture must hold every case a finding of EPUBCheck has shown so far. EPUBCheck is
+  pinned by version and checksum, and any error fails the script. `nuc gate` runs it by its
+  `[[check]]` table of `nuc.toml`, locally and in the one job of `checks.yml`.
 - The tests that measure Q-2 and Q-3 must cover the EPUB of the user guide.
 - `crates/wasm-link/` must compose `EpubRenderer`, so that a link error fails the WebAssembly step
   of `scripts/check-build.sh`. `crates/cli/tests/structure.rs` already holds `nectar-html` to

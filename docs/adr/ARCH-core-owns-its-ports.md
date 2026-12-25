@@ -119,5 +119,6 @@ technology crates the bans of `deny.toml` repeat.
 manifests, dev-dependencies included, and the sources of the crates named above. It fails on a
 dependency on an adapter crate or a technology crate, and on a use of `std::env`, `std::fs`,
 `std::net`, `std::process` or `std::thread` outside their tests. The bans of `deny.toml`
-([OPS-cargo-clippy-deny-toolchain](OPS-cargo-clippy-deny-toolchain.md)) refuse the technology crates
-they list for the same crates. That a port is no wider than its callers need is review.
+([OPS-nuc-gates-linux-platforms-report §2](OPS-nuc-gates-linux-platforms-report.md)) refuse the
+technology crates they list for the same crates. That a port is no wider than its callers need is
+review.

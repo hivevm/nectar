@@ -8,7 +8,8 @@
 ## Context
 
 The specification asks that every dependency and everything bundled carries a licence compatible
-with BSD-3-Clause. It names one exception, `giallo`, under EUPL-1.2.
+with BSD-3-Clause. It names two exceptions: `giallo` under EUPL-1.2, and the citation styles and
+locales this ADR decides.
 
 Typst sets bibliographies with the crate `hayagriva`. These facts were read on 2026-12-19 in
 `hayagriva` 0.10.1 and Typst 0.15.1:
@@ -108,8 +109,8 @@ None.
 
 ## Consequences
 
-- Positive: the specification says what the binary holds, and the next release can meet what the CSL
-  project asks.
+- Positive: the specification says what the binary holds, and every archive from the next release
+  on meets what the CSL project asks.
 - Positive: Nectar stays under BSD-3-Clause, and no dependency changes.
 - Negative / trade-offs: a second exception to a simple rule. Who redistributes Nectar has to keep
   the `NOTICE`.
@@ -120,8 +121,8 @@ None.
 
 ## Enforcement
 
-`scripts/release.sh` without a command, which `scripts/check-all.sh` runs, will cite this ADR with a
-`Verifies:` marker. It must fail in these cases:
+`scripts/release.sh` without a command, which `nuc gate` runs by its `[[check]]` table, cites this
+ADR with a `Verifies:` marker. It fails in these cases:
 
 - the `NOTICE` of an archive lacks the link to the CSL project or the address of CC BY-SA 3.0;
 - the `NOTICE` of an archive lacks the address of one of the two CSL repositories;
