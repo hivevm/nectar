@@ -18,7 +18,7 @@ Why it prevented nothing since the last revision:
 - No ADR and no criterion cites the entry.
 
 If the human keeps the entry, the ticket closes with that reason. A later take-up of the template
-may bring the entry back. The draft of a finding about the template under `.scratch/` names that.
+may bring the entry back.
 
 ## Acceptance criteria
 

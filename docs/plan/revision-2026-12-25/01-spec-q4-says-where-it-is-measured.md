@@ -4,9 +4,9 @@
 
 Q-4 is measured "in under 200 ms on a developer machine". The test that verifies it,
 `a_one_line_edit_of_the_guide_rebuilds_in_under_200_ms` in `crates/cli/tests/serve.rs`, decides
-something else: the median of nine warm rebuilds of a debug build, on every host the gate runs on,
-the hosted runner of `checks.yml` and the macOS and Windows runners of `platforms.yml` included. So
-the criterion does not say what the test decides.
+something else: the median of nine warm rebuilds of a debug build, on every host that runs it:
+under `nuc gate` locally and on the hosted runner of `checks.yml`, and on the macOS and Windows
+runners of `platforms.yml`, which only report. So the criterion does not say what the test decides.
 
 Keeping the test inside the gate has cost the work since the last revision:
 
@@ -17,17 +17,19 @@ Keeping the test inside the gate has cost the work since the last revision:
   `crates/cli/tests/scripts.rs`, with stand-ins for `ps` and `cargo`;
 - one red run under the gate on a loaded host after the wait was in place (the hand-off 6e17dd5,
   *Unsure*);
-- the timed tests take about 5 s alone and finished last in the gate of this revision, at 101 s,
-  since they wait for every other check.
+- the timed tests take about 5 s alone and finished last, at 101 s, in one run of the gate on this
+  host, since they wait for every other check.
 
 Two drafts for `docs/SPECIFICATION.md`, for the human to choose from or to reject:
 
 - **A. The text says what the test decides.**
 
   > **Q-4** — Responsiveness while writing: an edit shows up in the browser before the writer
-  > looks over. Measured as the median of nine rebuilds of the user guide, each after a one-line
-  > edit, with the engine cache warm, in under 200 ms, on a host that runs nothing else beside the
-  > measurement.
+  > looks over. Measured as the median of nine rebuilds of the user guide in a debug build, each
+  > after a one-line edit, with the engine cache warm, in under 200 ms, while no other check of the
+  > gate runs.
+
+  Draft A leaves the red run on a loaded host unsolved: the gate waits only for its own checks.
 
 - **B. The bound is reported, not gated.** The text stays as it is. The timed test leaves the
   gate and becomes a measure that the gate prints and that fails nothing, in the manner of a
@@ -40,9 +42,12 @@ Accepted ADRs whose basis this moves, for the human to judge
   which has `scripts/check-timed.sh` wait until no other check of the gate runs.
 - [OPS-nuc-gates-linux-platforms-report §6](../../adr/OPS-nuc-gates-linux-platforms-report.md),
   which runs it on macOS and Windows.
+- [NUC-decisions-cite-tests §5](../../adr/NUC-decisions-cite-tests.md), since under draft B no test
+  decides Q-4 any more.
 
-Draft A leaves both clauses standing. Draft B needs an ADR that supersedes that ADR, through the
-`propose-adr` skill.
+Draft A leaves all three clauses standing. Draft B needs an ADR that supersedes
+OPS-nuc-gates-linux-platforms-report, through the `propose-adr` skill, and it moves the basis of
+NUC-decisions-cite-tests §5.
 
 The revision found no other accepted ADR that either draft contradicts. That is a claim for the
 human to check.
@@ -50,7 +55,8 @@ human to check.
 ## Acceptance criteria
 
 - [ ] Given the human's decision, when the change lands, then Q-4 names the measure the gate
-      decides, or the ticket closes with the reason it does not.
+      decides (draft A), or the gate reports the bound and the superseding ADR is accepted
+      (draft B), or the ticket closes with the reason for neither.
 - [ ] Given draft A, when the traceability check runs, then the timed test still cites Q-4 and
       passes alone under `nuc gate`.
 - [ ] Given draft B, when `nuc gate` runs, then the median of the rebuilds is printed, a median of
