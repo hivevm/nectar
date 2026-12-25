@@ -6,7 +6,7 @@
 > is updated in the same change as the structure it describes
 > ([NUC-documents-are-fixed](adr/NUC-documents-are-fixed.md)).
 >
-> **Last design revision:** 2026-11-07, due after 20 changes. The number is this project's to set
+> **Last design revision:** 2026-12-25, due after 20 changes. The number is this project's to set
 > ([NUC-design-is-revised §4](adr/NUC-design-is-revised.md)).
 
 ## Context
@@ -29,10 +29,16 @@ project's files, images from the web, external programs for diagrams, and the br
 ([ARCH-core-owns-its-ports](adr/ARCH-core-owns-its-ports.md)).
 
 The repository's own checks are split the same way. What GitHub reads and the scripts that call
-it are an adapter, `.github/` with `.github/scripts/`. The checks, the git hooks, and the scripts
-of the skills with their library need git and bash alone
+it are an adapter, `.github/` with `.github/scripts/`. The git hooks, and the scripts of the skills
+with their library under `.agents/lib/`, need git and bash alone
 ([NUC-host-is-an-adapter](adr/NUC-host-is-an-adapter.md)). The hooks hand their work to `nuc` where
-it is installed ([NUC-hooks-run-nuc](adr/NUC-hooks-run-nuc.md)).
+it is installed ([NUC-hooks-run-nuc](adr/NUC-hooks-run-nuc.md)). `nuc gate` runs the checks of the
+template release, which `nuc` carries, and the `[[check]]` tables of `nuc.toml`: the self-tests of
+the scripts under `.agents/` and `.github/scripts/`, ShellCheck, and Nectar's own checks, bash
+scripts under `scripts/` and `.github/scripts/` that also need the tools their headers name, such
+as cargo and Java. One job of `checks.yml` runs the gate on Linux; `platforms.yml` runs
+`scripts/check-build.sh` and `scripts/check-timed.sh` on macOS and Windows and only reports
+([OPS-nuc-gates-linux-platforms-report](adr/OPS-nuc-gates-linux-platforms-report.md)).
 
 ## Building blocks
 
