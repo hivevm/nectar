@@ -1,11 +1,12 @@
 # The nuc the git hooks hand their work to (NUC-hooks-run-nuc §3): the minimum release, at least
 # the one the shims under .githooks/ come from, and the rules it runs: every hook/ rule of it, none
 # of which a project removes, and each rule of the list nuc carries for the template release.
-minimum = "0.12.0"
+minimum = "0.13.0"
 rules = [
   "boundary/core",
   "budget/list",
   "budget/size",
+  "checks/declared",
   "devcontainer/definition",
   "devcontainer/git-settings",
   "devcontainer/lock",
@@ -30,6 +31,7 @@ rules = [
   "docs/skill-pointers",
   "docs/template-identity",
   "docs/template-release",
+  "github/check-lists",
   "github/opens-no-issue",
   "github/template-identity",
   "hook/commit-docs",
@@ -51,6 +53,11 @@ rules = [
   "traceability/criteria",
   "traceability/sensor-tests",
 ]
+
+# The workflows that are no gate (OPS-nuc-gates-linux-platforms-report §6): github/check-lists
+# holds none of their jobs to the gate. platforms.yml reports macOS and Windows; nectar-release.yml
+# publishes a release.
+not_gates = [".github/workflows/platforms.yml", ".github/workflows/nectar-release.yml"]
 
 # The checks the list does not carry, which nuc gate runs beside it: the self-tests of the scripts
 # under .agents/ and .github/scripts/, and ShellCheck on those scripts.

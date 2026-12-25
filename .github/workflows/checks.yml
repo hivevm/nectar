@@ -79,8 +79,8 @@ jobs:
       - name: Install nuc, which the git hooks hand their work to
         # The version is at least the 'minimum' of nuc.toml and moves with it.
         env:
-          NUC_VERSION: 0.12.0
-          NUC_SHA256: d085f1bbd35925cd32ee422b370558b0a1f653cbf7c781591d539c48a9814505
+          NUC_VERSION: 0.13.0
+          NUC_SHA256: bae90fb7504ba361147c871d394c41a6172a0a9a8098ba3110e79f2c5e020c37
         run: |
           download="$(mktemp)"
           curl -fsSL --retry 3 -o "$download" \
