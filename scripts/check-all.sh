@@ -366,7 +366,7 @@ run "Shell lint self-test" scripts/test-check-shell.sh
 run "Shell lint" scripts/check-shell.sh
 run "Build, test, lint" scripts/check-build.sh
 run "EPUB conformance" scripts/check-epub.sh
-# macOS and Windows build in a workflow that gates nothing (OPS-linux-gates-platforms-report).
+# macOS and Windows build in a workflow that gates nothing (OPS-nuc-gates-linux-platforms-report).
 # Not a gate: .github/workflows/platforms.yml
 # Not a gate: .github/workflows/nectar-release.yml
 run "Release" scripts/release.sh

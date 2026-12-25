@@ -100,7 +100,7 @@ nuc.toml              # the minimum nuc the hooks need and the hook/ rules they 
 .claude/settings.json # Claude Code permissions: deny reading .env files (see SECURITY.md)
 Cargo.toml            # Cargo workspace of Nectar
 Cargo.lock            # the versions of every crate Nectar builds with, kept for --locked
-deny.toml             # cargo-deny: the licences and the crates allowed (OPS-linux-gates-platforms-report)
+deny.toml             # cargo-deny: the licences and the crates allowed (OPS-nuc-gates-linux-platforms-report)
 crates/core/          # Nectar: Markdown dialect, document model and transform passes
 crates/html/          # Nectar: website, print view and the built-in theme
 crates/pdf/           # Nectar: PDF typeset with Typst, with its fonts

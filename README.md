@@ -53,7 +53,7 @@ cargo-about, Graphviz and PlantUML, with Java 21 as the runtime of PlantUML and 
 `scripts/check-epub.sh` fetches, and strace, under which a test traces a build on Linux. The
 commands run from the repository root; `scripts/check-build.sh` runs build, test and lint in one
 go, and `scripts/check-timed.sh` the timed tests after it, alone, as the pre-push hook and CI do
-([OPS-linux-gates-platforms-report](docs/adr/OPS-linux-gates-platforms-report.md)):
+([OPS-nuc-gates-linux-platforms-report](docs/adr/OPS-nuc-gates-linux-platforms-report.md)):
 
 - **Build:** `cargo build --workspace`
 - **Test:** `cargo test --workspace`, then `cargo run -p nectar -- -C docs/guide build`,

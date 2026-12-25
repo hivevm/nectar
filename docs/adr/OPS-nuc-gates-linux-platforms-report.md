@@ -1,6 +1,6 @@
 # OPS-nuc-gates-linux-platforms-report: Cargo builds, tests and lints Nectar by checks nuc gate runs; CI gates a merge on Linux and reports on macOS and Windows
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2026-12-25
 - **Deciders:** Markus Brigl
 - **Applies to:** `Cargo.toml`, `deny.toml`, `nuc.toml`, `scripts/check-build.sh`, `scripts/check-timed.sh`, `.github/workflows/checks.yml`, the workflow that builds on macOS and Windows, the Build, Test & Run section of `README.md`, `docs/guide/`, and the tests that measure Q-2, Q-3 and Q-4

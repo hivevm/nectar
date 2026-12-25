@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Builds, tests and lints Nectar (OPS-linux-gates-platforms-report).
+# Builds, tests and lints Nectar (OPS-nuc-gates-linux-platforms-report).
 #
 # The one script behind the Build, Test & Run section of README.md: scripts/check-all.sh runs it
 # before a push, in CI too, and .github/workflows/platforms.yml runs it on macOS and Windows. Every

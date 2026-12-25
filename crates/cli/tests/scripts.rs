@@ -1,6 +1,6 @@
 //! The check scripts that build Nectar, which scripts/check-all.sh runs side by side.
 //!
-//! Verifies: OPS-linux-gates-platforms-report
+//! Verifies: OPS-nuc-gates-linux-platforms-report
 
 use std::fs;
 use std::path::Path;

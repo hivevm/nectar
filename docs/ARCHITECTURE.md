@@ -102,4 +102,4 @@ for the host and installs it only when it matches the checksums its caller carri
 and the installer before a tag is pushed
 ([OPS-release-archives-attested](adr/OPS-release-archives-attested.md)). The user guide in
 `docs/guide/` is the project the checks build
-([OPS-linux-gates-platforms-report](adr/OPS-linux-gates-platforms-report.md)).
+([OPS-nuc-gates-linux-platforms-report](adr/OPS-nuc-gates-linux-platforms-report.md)).

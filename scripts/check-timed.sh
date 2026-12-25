@@ -6,7 +6,7 @@
 # scripts/check-build.sh and the other checks of scripts/check-all.sh decide the timing as much as
 # the code. So check-all.sh starts this script only once every other check has finished, and
 # .github/workflows/platforms.yml runs it after scripts/check-build.sh
-# (OPS-linux-gates-platforms-report). The git hooks run the list of check-all.sh by 'nuc gate',
+# (OPS-nuc-gates-linux-platforms-report). The git hooks run the list of check-all.sh by 'nuc gate',
 # which starts the checks in order but knows no wait between them, so under it this script waits
 # itself, until the gate has no other check running.
 #
