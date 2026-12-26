@@ -571,3 +571,34 @@ fn the_website_lists_a_footnote_referenced_from_a_footnote() {
         assert!(main[item..end].contains(text), "fn-{number}: {main}");
     }
 }
+
+// Verifies: Q-2
+#[test]
+fn a_negative_image_size_is_left_out_of_the_website_in_every_unit() {
+    let root = &MemoryFiles::new();
+    write(root, "nectar.toml", "[[document]]\nsource = \"main.md\"\n");
+    write(
+        root,
+        "main.md",
+        "# Manual\n\n![a](logo.png){width=-50}\n\n![b](logo.png){width=-50%}\n\n\
+         ![c](logo.png){height=-5mm}\n\n![d](logo.png){width=-0.5in}\n\n\
+         ![e](logo.png){width=50 height=30mm}\n\n![f](logo.png){width=0}\n",
+    );
+    write(root, "logo.png", "png");
+
+    let build = Project::load(Box::new(root.clone()))
+        .unwrap()
+        .build(&[&HtmlRenderer::default()]);
+    let main = page(&build, "index.html");
+    for alt in ["a", "b", "c", "d"] {
+        assert!(
+            main.contains(&format!("<img src=\"logo.png\" alt=\"{alt}\">")),
+            "{alt}: {main}"
+        );
+    }
+    assert!(
+        main.contains("alt=\"e\" style=\"width:50px;height:30mm;\""),
+        "{main}"
+    );
+    assert!(main.contains("alt=\"f\" style=\"width:0px;\""), "{main}");
+}
