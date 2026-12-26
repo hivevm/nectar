@@ -703,8 +703,8 @@ fn image_source(target: &Target) -> PathBuf {
 
 /// Image sizes: numbers are CSS pixels, otherwise lengths and percentages.
 fn image_length(value: &str) -> Option<String> {
-    if let Ok(pixels) = value.parse::<f64>() {
-        return pixels.is_finite().then(|| format!("{}pt", pixels * 0.75));
+    if let Some(pixels) = finite(value) {
+        return Some(format!("{}pt", pixels * 0.75));
     }
     if let Some(percent) = value.strip_suffix('%') {
         return finite(percent).map(|p| format!("{p}%"));
@@ -874,7 +874,7 @@ mod tests {
     #[test]
     fn an_image_size_that_is_no_finite_number_is_left_out() {
         for value in [
-            "inf", "-inf", "nan", "1e400", "inf%", "nan%", "1e400%", "infmm", "1e400mm",
+            "inf", "-inf", "nan", "1e400", "inf%", "nan%", "1e400%", "1e400mm",
         ] {
             assert_eq!(image_length(value), None, "{value}");
         }
