@@ -463,6 +463,12 @@ impl PageWriter<'_> {
                         && !value
                             .chars()
                             .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '%')) => {}
+                // A negative size is no size, as in the PDF.
+                "width" | "height"
+                    if value
+                        .trim_end_matches(|c: char| c.is_alphabetic() || c == '%')
+                        .parse::<f64>()
+                        .is_ok_and(|n| n < 0.0) => {}
                 "width" | "height" => {
                     let unit = if value.chars().all(|c| c.is_ascii_digit()) {
                         "px"
