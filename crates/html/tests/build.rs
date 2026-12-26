@@ -546,7 +546,7 @@ fn the_website_carries_the_notice_of_the_theme_and_each_licence_text_it_names() 
     }
 }
 
-// Verifies: G-4
+// Verifies: Q-2
 #[test]
 fn the_website_lists_a_footnote_referenced_from_a_footnote() {
     let root = &MemoryFiles::new();
