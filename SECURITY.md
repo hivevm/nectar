@@ -82,7 +82,8 @@ whoever controls the action's repository can repoint it.
 [`.github/dependabot.yml`](.github/dependabot.yml) raises a pull request that moves the pin when an
 action publishes a new version.
 [`.github/scripts/check-action-refs.sh`](.github/scripts/check-action-refs.sh), which runs
-`nuc sense action-refs --require sha`, fails on every reference in another form.
+`nuc sense action-refs --require sha`, fails on every reference in another form, and on a
+`.github/dependabot.yml` that holds no update of the actions.
 
 ## Supported versions
 
