@@ -94,7 +94,13 @@ fn margin(value: &str) -> Result<String, String> {
 fn is_length(value: &str) -> bool {
     let number = value.trim_end_matches(char::is_alphabetic);
     let unit = &value[number.len()..];
-    matches!(unit, "mm" | "cm" | "in" | "pt") && number.parse::<f64>().is_ok_and(|n| n >= 0.0)
+    matches!(unit, "mm" | "cm" | "in" | "pt") && finite(number).is_some_and(|n| n >= 0.0)
+}
+
+/// A number Typst can typeset: `inf`, `NaN` and an overflow such as `1e400` parse as an `f64`
+/// but are no length.
+fn finite(number: &str) -> Option<f64> {
+    number.parse::<f64>().ok().filter(|n| n.is_finite())
 }
 
 /// A Typst string literal.
@@ -698,10 +704,10 @@ fn image_source(target: &Target) -> PathBuf {
 /// Image sizes: numbers are CSS pixels, otherwise lengths and percentages.
 fn image_length(value: &str) -> Option<String> {
     if let Ok(pixels) = value.parse::<f64>() {
-        return Some(format!("{}pt", pixels * 0.75));
+        return pixels.is_finite().then(|| format!("{}pt", pixels * 0.75));
     }
     if let Some(percent) = value.strip_suffix('%') {
-        return percent.parse::<f64>().ok().map(|p| format!("{p}%"));
+        return finite(percent).map(|p| format!("{p}%"));
     }
     is_length(value).then(|| value.to_string())
 }
@@ -863,6 +869,24 @@ mod tests {
             .find("#raw(block: true, \"fn main() {}\\n}\")")
             .expect("the code");
         assert!(shown < red && red < raw, "{source}");
+    }
+
+    #[test]
+    fn an_image_size_that_is_no_finite_number_is_left_out() {
+        for value in [
+            "inf", "-inf", "nan", "1e400", "inf%", "nan%", "1e400%", "infmm", "1e400mm",
+        ] {
+            assert_eq!(image_length(value), None, "{value}");
+        }
+        assert_eq!(image_length("200"), Some("150pt".to_string()));
+        assert_eq!(image_length("50%"), Some("50%".to_string()));
+        assert_eq!(image_length("30mm"), Some("30mm".to_string()));
+    }
+
+    #[test]
+    fn a_page_size_that_is_no_finite_number_is_refused() {
+        assert!(paper("1e400mm 297mm").is_err());
+        assert!(margin("1e400mm").is_err());
     }
 
     #[test]
