@@ -545,3 +545,29 @@ fn the_website_carries_the_notice_of_the_theme_and_each_licence_text_it_names() 
         assert!(build.files.contains_key(&shipped), "{text} is not shipped");
     }
 }
+
+// Verifies: G-4
+#[test]
+fn the_website_lists_a_footnote_referenced_from_a_footnote() {
+    let root = &MemoryFiles::new();
+    write(root, "nectar.toml", "[[document]]\nsource = \"main.md\"\n");
+    write(
+        root,
+        "main.md",
+        "# Manual\n\nA[^b] and D[^d].\n\n[^b]: Bnote[^c]\n\n[^c]: Cnote\n\n[^d]: Dnote\n",
+    );
+
+    let build = Project::load(Box::new(root.clone()))
+        .unwrap()
+        .build(&[&HtmlRenderer::default()]);
+    assert!(build.diagnostics.is_empty(), "{:?}", build.diagnostics);
+
+    let main = page(&build, "index.html");
+    for (number, text) in [(1, "Bnote"), (2, "Cnote"), (3, "Dnote")] {
+        let item = main
+            .find(&format!("id=\"fn-{number}\""))
+            .unwrap_or_else(|| panic!("no fn-{number}: {main}"));
+        let end = main[item..].find("</li>").expect("</li>") + item;
+        assert!(main[item..end].contains(text), "fn-{number}: {main}");
+    }
+}

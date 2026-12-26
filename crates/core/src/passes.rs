@@ -226,51 +226,26 @@ type LinkNote = (usize, String, String, Origin);
 
 /// Numbers footnote references and reference links to external targets in reading order, and
 /// moves the footnotes to the document. Labels are scoped to the file they are written in; links
-/// to the same URL in one file share a footnote.
+/// to the same URL in one file share a footnote. A footnote referenced from a footnote is read
+/// where it is first referenced, so its number follows its parent's, as Typst counts them in the
+/// PDF.
 fn number_footnotes(document: &mut Document) {
-    let mut numbers: HashMap<(PathBuf, String), usize> = HashMap::new();
-    let mut link_notes = Vec::new();
-    number_chapter(&mut document.root, &mut numbers, &mut link_notes);
-
-    let mut definitions = Vec::new();
+    let mut numbering = Numbering::default();
     visit_chapters_mut(&mut document.root, &mut |chapter| {
         for definition in std::mem::take(&mut chapter.footnotes) {
-            definitions.push((chapter.source.clone(), definition));
+            numbering
+                .definitions
+                .entry((chapter.source.clone(), definition.label))
+                .or_insert(definition.blocks);
         }
     });
-    // A footnote may refer to another. The references in a footnote take the next numbers, one
-    // footnote at a time, the lowest number first, until no footnote reached is left unread.
-    let mut read = HashSet::new();
-    loop {
-        let next = definitions
-            .iter()
-            .enumerate()
-            .filter(|(index, _)| !read.contains(index))
-            .filter_map(|(index, (source, definition))| {
-                let key = (source.clone(), definition.label.clone());
-                numbers.get(&key).map(|number| (*number, index))
-            })
-            .min();
-        let Some((_, index)) = next else { break };
-        read.insert(index);
-        let (source, definition) = &mut definitions[index];
-        number_blocks(
-            &mut definition.blocks,
-            source,
-            &mut numbers,
-            &mut link_notes,
-        );
-    }
+    numbering.chapter(&mut document.root);
 
-    let mut footnotes = Vec::new();
-    for (source, definition) in definitions {
-        if let Some(number) = numbers.get(&(source, definition.label)) {
-            footnotes.push(Footnote {
-                number: *number,
-                blocks: definition.blocks,
-            });
-        }
-    }
+    let Numbering {
+        mut footnotes,
+        link_notes,
+        ..
+    } = numbering;
     for (number, title, url, origin) in link_notes {
         let mut content = Vec::new();
         if !title.is_empty() {
@@ -295,54 +270,75 @@ fn number_footnotes(document: &mut Document) {
     document.footnotes = footnotes;
 }
 
-fn number_chapter(
-    chapter: &mut Chapter,
-    numbers: &mut HashMap<(PathBuf, String), usize>,
-    link_notes: &mut Vec<LinkNote>,
-) {
-    let source = chapter.source.clone();
-    for block in &mut chapter.blocks {
-        if let BlockKind::Chapter(child) = &mut block.kind {
-            number_chapter(child, numbers, link_notes);
-            continue;
-        }
-        number_blocks(std::slice::from_mut(block), &source, numbers, link_notes);
-    }
+/// The state of [`number_footnotes`]: the numbers given by file and label, the definitions not
+/// read yet, and what has been numbered.
+#[derive(Default)]
+struct Numbering {
+    numbers: HashMap<(PathBuf, String), usize>,
+    definitions: HashMap<(PathBuf, String), Vec<Block>>,
+    footnotes: Vec<Footnote>,
+    link_notes: Vec<LinkNote>,
 }
 
-/// Numbers the footnote references and reference links of `blocks`, written in `source`.
-fn number_blocks(
-    blocks: &mut [Block],
-    source: &Path,
-    numbers: &mut HashMap<(PathBuf, String), usize>,
-    link_notes: &mut Vec<LinkNote>,
-) {
-    visit_blocks_mut(blocks, &mut |block| {
-        let origin = block.origin.clone();
-        block_inlines_mut(block, &mut |inlines| {
-            visit_inlines_mut(inlines, &mut |inline| match inline {
-                Inline::FootnoteRef { label, number } => {
-                    let next = numbers.len() + 1;
-                    *number = *numbers
-                        .entry((source.to_path_buf(), label.clone()))
-                        .or_insert(next);
-                }
-                Inline::Link(link) if link.reference => {
-                    let Target::External(url) = &link.target else {
-                        return;
-                    };
-                    let next = numbers.len() + 1;
-                    // A NUL cannot occur in a footnote label, so link keys never collide.
-                    let key = (source.to_path_buf(), format!("\0{url}"));
-                    link.footnote = *numbers.entry(key).or_insert_with(|| {
-                        link_notes.push((next, link.title.clone(), url.clone(), origin.clone()));
-                        next
-                    });
-                }
-                _ => {}
+impl Numbering {
+    fn chapter(&mut self, chapter: &mut Chapter) {
+        let source = chapter.source.clone();
+        for block in &mut chapter.blocks {
+            if let BlockKind::Chapter(child) = &mut block.kind {
+                self.chapter(child);
+                continue;
+            }
+            self.blocks(std::slice::from_mut(block), &source);
+        }
+    }
+
+    /// Numbers the footnote references and reference links of `blocks`, written in `source`. The
+    /// definition of a footnote is taken out and read at its first reference, so each is read
+    /// once, and two footnotes that refer to each other end.
+    fn blocks(&mut self, blocks: &mut [Block], source: &Path) {
+        visit_blocks_mut(blocks, &mut |block| {
+            let origin = block.origin.clone();
+            block_inlines_mut(block, &mut |inlines| {
+                visit_inlines_mut(inlines, &mut |inline| match inline {
+                    Inline::FootnoteRef { label, number } => {
+                        let key = (source.to_path_buf(), label.clone());
+                        if let Some(known) = self.numbers.get(&key) {
+                            *number = *known;
+                            return;
+                        }
+                        *number = self.numbers.len() + 1;
+                        self.numbers.insert(key.clone(), *number);
+                        if let Some(mut blocks) = self.definitions.remove(&key) {
+                            self.blocks(&mut blocks, source);
+                            self.footnotes.push(Footnote {
+                                number: *number,
+                                blocks,
+                            });
+                        }
+                    }
+                    Inline::Link(link) if link.reference => {
+                        let Target::External(url) = &link.target else {
+                            return;
+                        };
+                        let next = self.numbers.len() + 1;
+                        // A NUL cannot occur in a footnote label, so link keys never collide.
+                        let key = (source.to_path_buf(), format!("\0{url}"));
+                        let link_notes = &mut self.link_notes;
+                        link.footnote = *self.numbers.entry(key).or_insert_with(|| {
+                            link_notes.push((
+                                next,
+                                link.title.clone(),
+                                url.clone(),
+                                origin.clone(),
+                            ));
+                            next
+                        });
+                    }
+                    _ => {}
+                });
             });
         });
-    });
+    }
 }
 
 /// Resolves anchors by id, by slug or by heading text, and turns links to chapters into anchors.
@@ -716,9 +712,9 @@ mod tests {
             texts,
             [
                 (1, "B, see spec."),
-                (2, "D."),
-                (3, "C."),
-                (4, "https://spec.org")
+                (2, "C."),
+                (3, "https://spec.org"),
+                (4, "D.")
             ]
         );
         let BlockKind::Paragraph(inner) = &document.footnotes[0].blocks[0].kind else {
@@ -732,7 +728,7 @@ mod tests {
                 _ => None,
             })
             .collect();
-        assert_eq!(numbers, [3, 4]);
+        assert_eq!(numbers, [2, 3]);
     }
 
     #[test]

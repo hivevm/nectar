@@ -889,6 +889,84 @@ mod tests {
         assert!(margin("1e400mm").is_err());
     }
 
+    // Verifies: G-4
+    #[test]
+    fn footnotes_open_in_the_order_of_their_numbers_as_typst_counts_them() {
+        // The core numbers a footnote referenced from a footnote right after its parent. Typst
+        // numbers each #footnote in the order it opens, so the two agree only while the k-th
+        // footnote opened is number k, and a later reference repeats that number.
+        let origin = Origin::new("main.md", 1);
+        let reference = |label: &str, number| Inline::FootnoteRef {
+            label: label.to_string(),
+            number,
+        };
+        let paragraph = |inlines| Block {
+            origin: origin.clone(),
+            kind: BlockKind::Paragraph(inlines),
+        };
+        let note = |number, inlines| Footnote {
+            number,
+            blocks: vec![paragraph(inlines)],
+        };
+        let document = Document {
+            title: "Manual".to_string(),
+            path: String::new(),
+            split: nectar_core::Split::Chapter,
+            numbered: false,
+            contents: false,
+            print: Default::default(),
+            epub: Default::default(),
+            root: Chapter {
+                id: "manual".to_string(),
+                slug: String::new(),
+                title: "Manual".to_string(),
+                source: PathBuf::from("main.md"),
+                blocks: vec![paragraph(vec![
+                    Inline::Text("A".to_string()),
+                    reference("b", 1),
+                    Inline::Text(" D".to_string()),
+                    reference("d", 3),
+                    Inline::Text(" again".to_string()),
+                    reference("c", 2),
+                ])],
+                footnotes: Vec::new(),
+            },
+            footnotes: vec![
+                note(
+                    1,
+                    vec![Inline::Text("Bnote".to_string()), reference("c", 2)],
+                ),
+                note(2, vec![Inline::Text("Cnote".to_string())]),
+                note(3, vec![Inline::Text("Dnote".to_string())]),
+            ],
+            assets: BTreeMap::new(),
+            downloads: BTreeMap::new(),
+        };
+        let settings = PrintSettings::default();
+        let refused = HashMap::new();
+        let mut typesetter = Typesetter::new(&document, &settings, &refused);
+        typesetter.document("Site", &Page::from_settings(&settings).unwrap(), None, None);
+        let source = typesetter.out;
+
+        let mut opened: Vec<(usize, usize)> = document
+            .footnotes
+            .iter()
+            .map(|footnote| {
+                let BlockKind::Paragraph(inlines) = &footnote.blocks[0].kind else {
+                    panic!("expected a paragraph");
+                };
+                let text = Inline::plain_text(inlines);
+                (source.find(&text).expect(&text), footnote.number)
+            })
+            .collect();
+        opened.sort_unstable();
+        let numbers: Vec<usize> = opened.iter().map(|(_, number)| *number).collect();
+        assert_eq!(numbers, [1, 2, 3], "{source}");
+        let again = source.find(" again").expect("again");
+        assert_eq!(source[again..].matches("#footnote[").count(), 0, "{source}");
+        assert!(source[again..].contains("#super(\"2\")"), "{source}");
+    }
+
     #[test]
     fn strings_cannot_escape() {
         assert_eq!(string("a \"b\" \\ #c [d]"), "\"a \\\"b\\\" \\\\ #c [d]\"");
