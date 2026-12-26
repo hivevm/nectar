@@ -93,6 +93,10 @@ label = "Action references"
 run = ["bash", ".github/scripts/check-action-refs.sh"]
 
 [[check]]
+label = "Action references self-test"
+run = ["bash", ".github/scripts/test-check-action-refs.sh"]
+
+[[check]]
 label = "Release workflow"
 run = ["bash", ".github/scripts/check-release-workflow.sh"]
 
@@ -101,7 +105,8 @@ label = "ShellCheck (Nectar)"
 run = [
   "shellcheck", "-x",
   "scripts/check-build.sh", "scripts/check-epub.sh", "scripts/check-timed.sh", "scripts/release.sh",
-  ".github/scripts/check-action-refs.sh", ".github/scripts/check-release-workflow.sh",
+  ".github/scripts/check-action-refs.sh", ".github/scripts/test-check-action-refs.sh",
+  ".github/scripts/check-release-workflow.sh",
   "release/install-nectar.sh", ".devcontainer/setup.sh",
 ]
 
