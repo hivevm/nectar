@@ -94,13 +94,16 @@ fn margin(value: &str) -> Result<String, String> {
 fn is_length(value: &str) -> bool {
     let number = value.trim_end_matches(char::is_alphabetic);
     let unit = &value[number.len()..];
-    matches!(unit, "mm" | "cm" | "in" | "pt") && finite(number).is_some_and(|n| n >= 0.0)
+    matches!(unit, "mm" | "cm" | "in" | "pt") && size(number).is_some()
 }
 
-/// A number Typst can typeset: `inf`, `NaN` and an overflow such as `1e400` parse as an `f64`
-/// but are no length.
-fn finite(number: &str) -> Option<f64> {
-    number.parse::<f64>().ok().filter(|n| n.is_finite())
+/// A number that is a size: finite and not negative. `inf`, `NaN` and an overflow such as `1e400`
+/// parse as an `f64` but are no length, and a negative number is no size.
+fn size(number: &str) -> Option<f64> {
+    number
+        .parse::<f64>()
+        .ok()
+        .filter(|n| n.is_finite() && *n >= 0.0)
 }
 
 /// A Typst string literal.
@@ -703,11 +706,11 @@ fn image_source(target: &Target) -> PathBuf {
 
 /// Image sizes: numbers are CSS pixels, otherwise lengths and percentages.
 fn image_length(value: &str) -> Option<String> {
-    if let Some(pixels) = finite(value) {
+    if let Some(pixels) = size(value) {
         return Some(format!("{}pt", pixels * 0.75));
     }
     if let Some(percent) = value.strip_suffix('%') {
-        return finite(percent).map(|p| format!("{p}%"));
+        return size(percent).map(|p| format!("{p}%"));
     }
     is_length(value).then(|| value.to_string())
 }
@@ -879,6 +882,14 @@ mod tests {
             assert_eq!(image_length(value), None, "{value}");
         }
         assert_eq!(image_length("200"), Some("150pt".to_string()));
+        assert_eq!(image_length("0"), Some("0pt".to_string()));
+    }
+
+    #[test]
+    fn a_negative_image_size_is_left_out_in_every_unit() {
+        for value in ["-50", "-50%", "-5mm", "-0.5in"] {
+            assert_eq!(image_length(value), None, "{value}");
+        }
         assert_eq!(image_length("50%"), Some("50%".to_string()));
         assert_eq!(image_length("30mm"), Some("30mm".to_string()));
     }
