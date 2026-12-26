@@ -400,10 +400,6 @@ impl PageWriter<'_> {
     }
 
     fn footnote_ref(&mut self, number: usize) {
-        if self.epub.is_some() && number == 0 {
-            self.left_out("a footnote inside a footnote is left out of the EPUB".to_string());
-            return;
-        }
         if let Some(notes) = &mut self.epub
             && notes.in_link
         {
@@ -590,16 +586,19 @@ impl PageWriter<'_> {
         }
     }
 
-    /// Writes the footnotes referenced on this page.
+    /// Writes the footnotes referenced on this page, and those a footnote written refers to.
     pub fn footnotes(&mut self, footnotes: &[Footnote]) {
-        let numbers: Vec<usize> = self.footnotes.iter().copied().collect();
-        if numbers.is_empty() {
+        if self.footnotes.is_empty() {
             return;
         }
         self.out.push_str("<section class=\"footnotes\">\n<ol>\n");
         let (note, back) = self.footnote_ids();
-        for footnote in footnotes.iter().filter(|f| numbers.contains(&f.number)) {
-            let number = footnote.number;
+        let mut written = BTreeSet::new();
+        while let Some(number) = self.footnotes.difference(&written).next().copied() {
+            written.insert(number);
+            let Some(footnote) = footnotes.iter().find(|f| f.number == number) else {
+                continue;
+            };
             let _ = write!(self.out, "<li id=\"{note}{number}\" value=\"{number}\">");
             self.blocks(&footnote.blocks, true);
             let _ = writeln!(
