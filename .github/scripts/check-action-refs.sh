@@ -4,7 +4,8 @@
 # nuc's port of the action references sensor run with '--require sha', which fails on a reference
 # on a tag; nuc's own tests hold its forms. Before it, the check fails where .github/dependabot.yml
 # holds no update of the ecosystem github-actions, since without one the pins age unseen; nuc's
-# sensor does not read that file under '--require sha'. .github/scripts/test-check-action-refs.sh
+# sensor does not read that file under '--require sha'. A failure there stops the check before nuc
+# runs, so a reference on a tag shows on the next run. .github/scripts/test-check-action-refs.sh
 # holds both.
 #
 # Verifies: SEC-actions-pinned-by-sha

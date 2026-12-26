@@ -64,6 +64,6 @@ d="$(repo pinned "$PINNED" "$UPDATES")"
 expect "every action on a commit SHA, Dependabot updating them" "$d" 0 "every reference is in the decided form"
 
 d="$(repo tagged "actions/checkout@v4" "$UPDATES")"
-expect "an action on a major tag" "$d" 1
+expect "an action on a major tag" "$d" 1 "'actions/checkout@v4' is on a major tag"
 
 summary "Action references check self-test"

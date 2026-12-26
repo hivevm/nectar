@@ -74,7 +74,8 @@ nuc.toml              # the minimum nuc the hooks need, the rules it runs: the h
                       # nectar-release.yml builds the release archives of a nectar-v* tag
 .github/              # Dependabot, issue & pull request templates, code owners, and under
                       # .github/scripts/ the sensor of the repository settings and Nectar's
-                      # checks of the release workflow and of the action pins
+                      # checks of the release workflow and of the action pins and their
+                      # Dependabot update
 .devcontainer/        # Dev Container definition (base image + Features)
 .vscode/              # shared editor settings
 .editorconfig         # editor-neutral formatting baseline
