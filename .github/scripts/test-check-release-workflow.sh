@@ -61,6 +61,10 @@ expect "the attest step without id-token to write" \
   "$(copy token $RELEASE '/^ +id-token: write/d')" 1 "does not attest the archives"
 expect "the attest step without attestations to write" \
   "$(copy store $RELEASE '/^ +attestations: write/d')" 1 "does not attest the archives"
+# shellcheck disable=SC2016  # $a is sed's command to append after the last line, not a variable
+expect "the attest step outside the last job" \
+  "$(copy last $RELEASE 's/^  release:$/  publish:/; $a\  release:\n    runs-on: ubuntu-22.04')" 1 \
+  "does not attest the archives"
 expect "the attest step on other archives" \
   "$(copy subject $RELEASE 's|subject-path: "dist/nectar-\*"|subject-path: "dist/*.zip"|')" 1 \
   "does not attest the archives"
@@ -68,9 +72,18 @@ expect "the attest step on other archives" \
 expect "a Linux target on ubuntu-latest" \
   "$(copy runner $RELEASE 's/os: ubuntu-22\.04$/os: ubuntu-latest/')" 1 \
   "x86_64-unknown-linux-gnu ubuntu-latest"
+expect "the arm Linux target on another release of Ubuntu" \
+  "$(copy arm $RELEASE 's/os: ubuntu-22\.04-arm$/os: ubuntu-24.04-arm/')" 1 \
+  "aarch64-unknown-linux-gnu ubuntu-24.04-arm"
+expect "a Linux target on a larger runner of the same release" \
+  "$(copy large $RELEASE 's/os: ubuntu-22\.04$/os: ubuntu-22.04-large/')" 1 \
+  "x86_64-unknown-linux-gnu ubuntu-22.04-large"
 
 expect "checks.yml on another cargo-about" \
   "$(copy about .github/workflows/checks.yml 's/cargo-about@[0-9.]+/cargo-about@0.0.1/')" 1 \
+  "do not install one version of cargo-about"
+expect "nectar-release.yml on another cargo-about" \
+  "$(copy release-about $RELEASE 's/cargo-about@[0-9.]+/cargo-about@0.0.1/')" 1 \
   "do not install one version of cargo-about"
 expect "the Dev Container without cargo-about" \
   "$(copy setup .devcontainer/setup.sh '/^CARGO_ABOUT_VERSION=/d')" 1 \
