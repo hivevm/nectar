@@ -196,6 +196,7 @@ fn replacement(svg: &str, document: &Document, node: Node) -> Option<String> {
                 .trim_end_matches("px")
                 .parse::<f64>()
                 .ok()
+                .filter(|n| n.is_finite())
                 .map(Some),
         }
     };
