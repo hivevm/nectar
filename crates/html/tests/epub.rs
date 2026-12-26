@@ -825,14 +825,13 @@ fn footnotes_stay_outside_links_and_keep_their_ids_apart() {
             .all(|a| a.ancestors().skip(1).all(|n| !n.has_tag_name("a"))),
         "an <a> inside an <a>: {page}"
     );
-    for note in ["First.", "Second"] {
+    // The core numbers a footnote referenced from a footnote, so the EPUB carries it too.
+    for note in ["First.", "Second", "Third."] {
         assert!(page.contains(note), "{note}: {page}");
     }
     let warnings = warnings(&build);
     assert!(
-        warnings
-            .iter()
-            .any(|w| w.contains("a footnote inside a footnote is left out")),
+        !warnings.iter().any(|w| w.contains("footnote")),
         "{warnings:?}"
     );
 }

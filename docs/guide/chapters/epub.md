@@ -31,7 +31,6 @@ What an EPUB cannot carry is left out, and a warning says so with file and line:
   such as a link to a local file: its text stays;
 - an id given twice to a heading: the later heading loses it;
 - a character XML does not allow, such as the escape codes of text pasted from a terminal;
-- a footnote referenced from inside a footnote;
 - a symbol of the Material Icons font.
 
 A build gives the same bytes from the same sources, so the publication's time of modification
