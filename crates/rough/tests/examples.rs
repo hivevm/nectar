@@ -525,6 +525,26 @@ fn a_use_is_placed_by_its_position_and_a_symbol_by_its_view_box() {
 
 // Verifies: ENG-rough-redraws-svg
 #[test]
+fn a_use_offset_that_is_no_finite_number_is_read_as_one_that_is_unreadable() {
+    let placed = |x: &str| {
+        let body = format!(
+            r##"<defs><rect id="r" width="40" height="40" fill="none" stroke="black"/></defs>
+            <use href="#r" x="{x}" y="50"/>"##
+        );
+        bounds(&sketch(&body))
+    };
+    let unreadable = placed("abc");
+    for x in ["inf", "-inf", "nan", "1e400"] {
+        let (left, top, _, _) = placed(x);
+        assert!(
+            (left - unreadable.0).abs() < 4.0 && (top - unreadable.1).abs() < 4.0,
+            "x=\"{x}\" placed the shape at {left} {top}, an unreadable x at {unreadable:?}"
+        );
+    }
+}
+
+// Verifies: ENG-rough-redraws-svg
+#[test]
 fn a_use_that_references_itself_draws_nothing() {
     let body = r##"<g id="loop"><rect width="20" height="20" fill="none" stroke="black"/><use href="#loop" x="30"/></g>"##;
     assert_eq!(
