@@ -98,7 +98,7 @@ fn is_length(value: &str) -> bool {
 }
 
 /// A number that is a size: finite and not negative. `inf`, `NaN` and an overflow such as `1e400`
-/// parse as an `f64` but are no length, and a negative number is no size.
+/// parse as an `f64` but are no length.
 fn size(number: &str) -> Option<f64> {
     number
         .parse::<f64>()
@@ -883,6 +883,8 @@ mod tests {
         }
         assert_eq!(image_length("200"), Some("150pt".to_string()));
         assert_eq!(image_length("0"), Some("0pt".to_string()));
+        assert_eq!(image_length("50%"), Some("50%".to_string()));
+        assert_eq!(image_length("30mm"), Some("30mm".to_string()));
     }
 
     #[test]
@@ -890,8 +892,6 @@ mod tests {
         for value in ["-50", "-50%", "-5mm", "-0.5in"] {
             assert_eq!(image_length(value), None, "{value}");
         }
-        assert_eq!(image_length("50%"), Some("50%".to_string()));
-        assert_eq!(image_length("30mm"), Some("30mm".to_string()));
     }
 
     #[test]
