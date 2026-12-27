@@ -57,7 +57,8 @@ sudo install -m 755 "$unpacked/$CARGO_DENY_NAME/cargo-deny" /usr/local/bin/cargo
 rm -rf "$download" "$unpacked"
 
 # cargo-about writes the notices of the crates a release compiles in
-# (OPS-crate-notices-by-cargo-about); pinned like cargo-deny. The workflows install the same version.
+# (OPS-crate-notices-by-cargo-about); pinned like cargo-deny. The workflows install the same
+# version.
 CARGO_ABOUT_VERSION=0.9.3
 case "$(uname -m)" in
   x86_64) CARGO_ABOUT_ARCH=x86_64 CARGO_ABOUT_SHA256=3ad1e94ea1e63d69d1961f4fb15ccbbe9575d906111f96d2cb4dce6df48f71b4 ;;
