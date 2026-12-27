@@ -7,4 +7,4 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
-nectar-core = { version = "0.1.0", path = "../core" }
+nectar-core = { version = "0.2.0", path = "../core" }

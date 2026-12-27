@@ -12,9 +12,9 @@ crate-type = ["cdylib"]
 test = false
 
 [dependencies]
-nectar-core = { version = "0.1.0", path = "../core" }
-nectar-html = { version = "0.1.0", path = "../html" }
-nectar-pdf = { version = "0.1.0", path = "../pdf" }
-nectar-railroad = { version = "0.1.0", path = "../railroad" }
-nectar-rough = { version = "0.1.0", path = "../rough" }
+nectar-core = { version = "0.2.0", path = "../core" }
+nectar-html = { version = "0.2.0", path = "../html" }
+nectar-pdf = { version = "0.2.0", path = "../pdf" }
+nectar-railroad = { version = "0.2.0", path = "../railroad" }
+nectar-rough = { version = "0.2.0", path = "../rough" }
 usvg = { version = "0.47.0", default-features = false, features = ["text"] }
