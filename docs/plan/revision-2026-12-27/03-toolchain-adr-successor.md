@@ -9,12 +9,15 @@ change, the session proposes one successor through the `propose-adr` skill, and 
 the human as that skill asks. The revision proposed no ADR itself, since that skill asks the human
 before the first line.
 
-1. **Red for want of a runner.** Clause 6 says that the maintainer must not merge while the
-   workflow on macOS and Windows is red. The workflow was red on 7 of the 20 merges into `main`
-   since the design revision of 2026-12-25: #54, #55, #56, #59, #63, #64 and #66. On each, the
-   macOS job got no runner. GitHub cancelled it after 15 minutes with no step run, while the
-   Windows job passed. The merges went ahead, as the maintainer works. So the practice and
-   clause 6 differ. Candidates for the human:
+1. **A merge before the result.** Clause 6 says that the maintainer must read the result of the
+   workflow on macOS and Windows before merging a pull request, and must not merge while it is
+   red. Since the design revision of 2026-12-25, five pull requests merged while their run still
+   waited for macOS: #58, #63, #65, #66 and #72. For #63, #65 and #72, GitHub cancelled the macOS
+   job later, after 15 minutes with no step run, while Windows passed. The run on `main` after the
+   merge was red for the same reason on 7 of the 20 merges: #54, #55, #56, #59, #63, #64 and #66.
+   Clause 6 says nothing of a job that got no runner. The maintainer works by the agreement that
+   an unavailable macOS runner does not block a merge, against "read its result before merging".
+   Candidates for the human:
    - a job that got no runner is no result, and the maintainer may merge on the other system's
      green result;
    - the clause stays, and the maintainer reruns the job until a runner takes it;
