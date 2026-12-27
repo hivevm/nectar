@@ -55,8 +55,9 @@ rules = [
 ]
 
 # The workflows that are no gate (OPS-nuc-gates-linux-holds-platforms §6): github/check-lists
-# holds none of their jobs to the gate. platforms.yml reports macOS and Windows; nectar-release.yml
-# publishes a release.
+# holds none of their jobs to the gate, and fails on a script they start by
+# 'run: bash scripts/<name>.sh' that no [[check]] table runs. platforms.yml reports macOS and
+# Windows; nectar-release.yml publishes a release.
 not_gates = [".github/workflows/platforms.yml", ".github/workflows/nectar-release.yml"]
 
 # The checks the list does not carry, which nuc gate runs beside it: the self-tests of the scripts
