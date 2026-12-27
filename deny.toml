@@ -1,4 +1,4 @@
-# cargo-deny configuration, run by scripts/check-build.sh (OPS-nuc-gates-linux-holds-platforms).
+# cargo-deny configuration, run by scripts/check-build.sh (OPS-nuc-gates-timed-tests-alone).
 
 [graph]
 all-features = true
