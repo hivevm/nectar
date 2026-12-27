@@ -27,10 +27,11 @@ values to every output and asserts that each keeps or leaves out the same ones.
 
 ## Acceptance criteria
 
-- [ ] Given an image with one of the values `50`, `0`, `50%`, `30mm`, `-50`, `-50%`, `-5mm`,
-      `inf`, `nan` and `1e400` as its width or height, when the project builds to the website,
-      the print view, the EPUB and the PDF, then each output keeps the same values and leaves out
-      the same others.
+- [ ] Given an image with one of the values `50`, `50.5`, `0`, `50%`, `30mm`, `10px`, `2em`,
+      `-50`, `-50%`, `-5mm`, `inf`, `nan` and `1e400` as its width or height, when the project
+      builds to the website, the print view, the EPUB and the PDF, then each output keeps the
+      same values and leaves out the same others. Today `50.5`, `10px` and `2em` differ, besides
+      `inf` and `nan`.
 - [ ] Given a value one output keeps, when the outputs are read, then each gives the same size,
       in pixels, a percentage, or a length.
 - [ ] Given the change, when the size is read, then the code that decides whether a value is a
