@@ -1,14 +1,15 @@
 name: Checks
 
 # Enforces the repository's rules as CI, in one job that runs the checks by 'nuc gate --ci', as the
-# git hooks run them locally by 'nuc gate' (NUC-host-is-an-adapter §4, NUC-checks-are-bash §5).
+# git hooks run them locally by 'nuc gate' (NUC-host-is-an-adapter §4, NUC-checks-run-by-nuc §3).
 # nuc gate runs the list nuc carries for the template release, the rules nuc.toml turns on, and the
 # checks its [[check]] tables declare. The rule github/check-lists holds that each job of a
 # workflow runs the gate and runs no check itself, and that the required checks named in
-# CONTRIBUTING.md name this job; nuc.toml names the workflows that are no gate under not_gates. On
-# main, every self-test runs; on a pull request, a self-test may run by its inputs
-# (NUC-checks-are-bash §6). With --verbose, nuc gate shows all each check and sensor printed, for
-# the reviewer. Each check's header or rule says what it checks and which ADR it holds.
+# CONTRIBUTING.md name this job; nuc.toml names the workflows that are no gate under not_gates. The
+# rule checks/declared holds that this job runs each declared check. nuc gate runs every declared
+# check, the self-tests among them, on every run (NUC-checks-run-by-nuc §2). With --verbose, nuc
+# gate shows all each check and sensor printed, for the reviewer. Each rule's 'nuc explain' text,
+# or each script's header, says what it checks.
 #
 # ShellCheck, which a check of nuc.toml needs, ships preinstalled on the GitHub-hosted runner image.
 # The git hooks hand their work to nuc, and nuc gate runs the checks, so the job installs nuc first
@@ -79,8 +80,8 @@ jobs:
       - name: Install nuc, which the git hooks hand their work to
         # The version is at least the 'minimum' of nuc.toml and moves with it.
         env:
-          NUC_VERSION: 0.13.0
-          NUC_SHA256: bae90fb7504ba361147c871d394c41a6172a0a9a8098ba3110e79f2c5e020c37
+          NUC_VERSION: 0.15.0
+          NUC_SHA256: fbec3862538e5bec63d906715383683f91ee05525f1e30f479fb7688736fdd04
         run: |
           download="$(mktemp)"
           curl -fsSL --retry 3 -o "$download" \

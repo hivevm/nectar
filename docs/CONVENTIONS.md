@@ -24,8 +24,8 @@ none. Few entries that hold beat many that are skimmed; which go is
   or a conversion is one, as the Latin subset of IBM Plex Mono was. Its line in the nearest
   `NOTICE` points to its licence text with `see <path>`.
 - **A self-test decides by what it sees, never by the clock** — a case asserts an output, a file,
-  or a process, since a case timed in seconds breaks on a loaded runner, as one of the runner's did
-  (hivevm/nuc#78). A time bound only fails a run that hangs.
+  or a process, since a case timed in seconds breaks on a loaded runner, as one of the template's
+  did (hivevm/nuc#78). A time bound only fails a run that hangs.
 - **A check fails where it finds nothing to judge** — it counts what it read and fails when the
   count is zero, since the check of the citation styles passed where it found no style
   ([OUT-citation-styles-by-sa](adr/OUT-citation-styles-by-sa.md)).

@@ -64,7 +64,7 @@ jobs:
           name: notices
           path: target/notices
       # scripts/release.sh builds and packs, as nuc gate checks what it packs
-      # (NUC-checks-are-bash).
+      # (NUC-checks-run-by-nuc).
       - name: Build and package
         shell: bash
         env:
