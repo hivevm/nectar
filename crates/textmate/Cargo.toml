@@ -8,4 +8,4 @@ repository.workspace = true
 
 [dependencies]
 giallo = { version = "0.5.2", features = ["dump"] }
-nectar-core = { version = "0.1.0", path = "../core" }
+nectar-core = { version = "0.2.0", path = "../core" }

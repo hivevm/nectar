@@ -1848,7 +1848,7 @@ checksum = "13d2233c9842d08cfe13f9eac96e207ca6a2ea10b80259ebe8ad0268be27d2af"
 
 [[package]]
 name = "nectar"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "clap",
@@ -1871,7 +1871,7 @@ dependencies = [
 
 [[package]]
 name = "nectar-core"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "comrak",
  "regex",
@@ -1881,7 +1881,7 @@ dependencies = [
 
 [[package]]
 name = "nectar-fetch"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "nectar-core",
  "ureq",
@@ -1889,7 +1889,7 @@ dependencies = [
 
 [[package]]
 name = "nectar-html"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "crc32fast",
  "minijinja",
@@ -1902,7 +1902,7 @@ dependencies = [
 
 [[package]]
 name = "nectar-native"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "nectar-core",
  "tempfile",
@@ -1910,7 +1910,7 @@ dependencies = [
 
 [[package]]
 name = "nectar-pdf"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "miniz_oxide 0.8.9",
  "nectar-core",
@@ -1921,7 +1921,7 @@ dependencies = [
 
 [[package]]
 name = "nectar-process"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "nectar-core",
  "serde",
@@ -1930,14 +1930,14 @@ dependencies = [
 
 [[package]]
 name = "nectar-railroad"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "nectar-core",
 ]
 
 [[package]]
 name = "nectar-rough"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "getrandom 0.2.17",
  "nectar-core",
@@ -1948,7 +1948,7 @@ dependencies = [
 
 [[package]]
 name = "nectar-server"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -1962,7 +1962,7 @@ dependencies = [
 
 [[package]]
 name = "nectar-textmate"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "giallo",
  "nectar-core",
@@ -1970,7 +1970,7 @@ dependencies = [
 
 [[package]]
 name = "nectar-wasm-link"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "nectar-core",
  "nectar-html",

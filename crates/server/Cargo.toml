@@ -9,7 +9,7 @@ repository.workspace = true
 [dependencies]
 anyhow = "1.0.104"
 axum = "0.8.9"
-nectar-core = { version = "0.1.0", path = "../core" }
+nectar-core = { version = "0.2.0", path = "../core" }
 notify = "8.2.0"
 notify-debouncer-full = "0.7.0"
 percent-encoding = "2.3.2"

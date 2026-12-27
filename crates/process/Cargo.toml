@@ -7,6 +7,6 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
-nectar-core = { version = "0.1.0", path = "../core" }
+nectar-core = { version = "0.2.0", path = "../core" }
 serde = { version = "1.0.229", features = ["derive"] }
 toml = "1.1.8"
