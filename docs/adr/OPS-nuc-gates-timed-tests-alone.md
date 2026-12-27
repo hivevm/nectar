@@ -245,8 +245,8 @@ None.
 
 **Not mechanically decidable:** the review judges these:
 
-- that the workflow on macOS and Windows starts each script of `scripts/` in the form of clause 6,
-  since the rule reads no other form (clause 6);
+- that the workflow on macOS and Windows starts each script of `scripts/` in the one form the rule
+  reads (clause 6);
 - that the maintainer reads its result before a merge, since no required check holds it
   (clause 6);
 - that `scripts/check-timed.sh` waits for no other check itself, since no test reads the script for
