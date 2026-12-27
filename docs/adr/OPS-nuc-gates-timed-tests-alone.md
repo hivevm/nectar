@@ -243,8 +243,11 @@ None.
   workflow on macOS and Windows. It fails on a script there that no `[[check]]` table runs
   (clause 6).
 
-**Not mechanically decidable:** the review judges these (clause 6):
+**Not mechanically decidable:** the review judges these:
 
 - that the workflow on macOS and Windows starts each script of `scripts/` in the form of clause 6,
-  since the rule reads no other form;
-- that the maintainer reads its result before a merge, since no required check holds it.
+  since the rule reads no other form (clause 6);
+- that the maintainer reads its result before a merge, since no required check holds it
+  (clause 6);
+- that `scripts/check-timed.sh` waits for no other check itself, since no test reads the script for
+  a wait (clause 4).
