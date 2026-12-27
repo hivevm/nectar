@@ -9,10 +9,10 @@ every script under `scripts/`:
   `shell/bash-floor`.
 
 Template release v0.15.0 removed the script. nuc 0.15.0 still knows none of these rules; its
-`shell/` rules hold only the mode, and from 0.15.0 on that of `.github/scripts/*.sh` too. The
-`[[check]]` tables of ShellCheck run ShellCheck alone. So a `sed -i` in `scripts/check-build.sh`
-passes `nuc gate` and the gate in CI, and only the workflow on macOS, which is no gate, fails. The
-finding belongs upstream in hivevm/nuc-tools.
+`shell/` rules hold only the mode of a script, and from 0.15.0 on that of `.github/scripts/*.sh`
+too. The `[[check]]` tables of ShellCheck run ShellCheck alone. So a `sed -i` in
+`scripts/check-build.sh` passes `nuc gate` and the gate in CI, and only the workflow on macOS,
+which is no gate, fails. The finding belongs upstream in hivevm/nuc-tools.
 
 Where: the rules `shell/*` of hivevm/nuc-tools.
 
