@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 
 use nectar_core::model::{
     AlertKind, Align, Block, BlockKind, Chapter, Document, Footnote, Graphic, HighlightedCode,
-    Image, Inline, Table, Target, TokenStyle,
+    Image, Inline, Size, Table, Target, TokenStyle, Unit,
 };
 use nectar_core::{Diagnostic, Origin, PrintSettings, pdf_file};
 use typst::model::Url;
@@ -515,15 +515,14 @@ impl<'a> Typesetter<'a> {
             .insert(path.clone(), image_source(&image.target));
         let mut arguments = string(&path);
         let mut align = "left";
+        for name in ["width", "height"] {
+            if let Some(size) = image.size(name) {
+                let _ = write!(arguments, ", {name}: {}", image_length(size));
+            }
+        }
         for (name, value) in &image.attributes {
-            match name.as_str() {
-                "width" | "height" => {
-                    if let Some(length) = image_length(value) {
-                        let _ = write!(arguments, ", {name}: {length}");
-                    }
-                }
-                "align" if value == "center" || value == "right" => align = value,
-                _ => {}
+            if name == "align" && (value == "center" || value == "right") {
+                align = value;
             }
         }
         if block {
@@ -704,15 +703,12 @@ fn image_source(target: &Target) -> PathBuf {
     }
 }
 
-/// Image sizes: numbers are CSS pixels, otherwise lengths and percentages.
-fn image_length(value: &str) -> Option<String> {
-    if let Some(pixels) = size(value) {
-        return Some(format!("{}pt", pixels * 0.75));
+/// An image size as Typst writes it: a CSS pixel is three quarters of a point.
+fn image_length(size: Size) -> String {
+    match size.unit {
+        Unit::Px => format!("{}pt", size.value * 0.75),
+        unit => format!("{}{}", size.value, unit.suffix()),
     }
-    if let Some(percent) = value.strip_suffix('%') {
-        return size(percent).map(|p| format!("{p}%"));
-    }
-    is_length(value).then(|| value.to_string())
 }
 
 fn color(value: &str) -> String {
@@ -875,22 +871,63 @@ mod tests {
     }
 
     #[test]
-    fn an_image_size_that_is_no_finite_number_is_left_out() {
-        for value in [
-            "inf", "-inf", "nan", "1e400", "inf%", "nan%", "1e400%", "1e400mm",
-        ] {
-            assert_eq!(image_length(value), None, "{value}");
-        }
-        assert_eq!(image_length("200"), Some("150pt".to_string()));
-        assert_eq!(image_length("0"), Some("0pt".to_string()));
-        assert_eq!(image_length("50%"), Some("50%".to_string()));
-        assert_eq!(image_length("30mm"), Some("30mm".to_string()));
-    }
-
-    #[test]
-    fn a_negative_image_size_is_left_out_in_every_unit() {
-        for value in ["-50", "-50%", "-5mm", "-0.5in"] {
-            assert_eq!(image_length(value), None, "{value}");
+    fn an_image_keeps_the_sizes_the_core_reads_and_only_those() {
+        // The table of ticket 01: a bare number is in CSS pixels, three quarters of a point.
+        let cases = [
+            ("50", Some("37.5pt")),
+            ("50.5", Some("37.875pt")),
+            ("0", Some("0pt")),
+            ("50%", Some("50%")),
+            ("30mm", Some("30mm")),
+            ("10px", Some("7.5pt")),
+            ("2em", Some("2em")),
+            ("-50", None),
+            ("-50%", None),
+            ("-5mm", None),
+            ("inf", None),
+            ("nan", None),
+            ("1e400", None),
+        ];
+        let logo = PathBuf::from("logo.png");
+        let mut document = Document {
+            title: String::new(),
+            path: String::new(),
+            split: nectar_core::Split::Chapter,
+            numbered: false,
+            contents: false,
+            print: Default::default(),
+            epub: Default::default(),
+            root: Chapter {
+                id: "manual".to_string(),
+                slug: String::new(),
+                title: "Manual".to_string(),
+                source: PathBuf::from("main.md"),
+                blocks: Vec::new(),
+                footnotes: Vec::new(),
+            },
+            footnotes: Vec::new(),
+            assets: BTreeMap::new(),
+            downloads: BTreeMap::new(),
+        };
+        document.assets.insert(logo.clone(), logo.clone());
+        let settings = PrintSettings::default();
+        let refused = HashMap::new();
+        for name in ["width", "height"] {
+            for (value, length) in cases {
+                let image = Image {
+                    target: Target::Asset(logo.clone()),
+                    title: String::new(),
+                    alt: String::new(),
+                    attributes: vec![(name.to_string(), value.to_string())],
+                };
+                let mut typesetter = Typesetter::new(&document, &settings, &refused);
+                typesetter.image(&image, false);
+                let expected = match length {
+                    Some(length) => format!("#box(image(\"/logo.png\", {name}: {length}));"),
+                    None => "#box(image(\"/logo.png\"));".to_string(),
+                };
+                assert_eq!(typesetter.out, expected, "{name}={value}");
+            }
         }
     }
 

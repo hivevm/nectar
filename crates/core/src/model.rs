@@ -218,6 +218,72 @@ pub struct Image {
     pub attributes: Vec<(String, String)>,
 }
 
+impl Image {
+    /// The size the attribute `name`, `width` or `height`, gives the image in every output, or
+    /// `None` where it gives none.
+    pub fn size(&self, name: &str) -> Option<Size> {
+        let (_, value) = self.attributes.iter().find(|(n, _)| n == name)?;
+        Size::parse(value)
+    }
+}
+
+/// A width or a height of an image, read once from its attribute for every output.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Size {
+    /// Finite and not negative.
+    pub value: f64,
+    pub unit: Unit,
+}
+
+/// The units of a [`Size`]; a bare number is in CSS pixels.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Unit {
+    Px,
+    Percent,
+    Mm,
+    Cm,
+    In,
+    Pt,
+    Em,
+}
+
+impl Unit {
+    /// The unit as CSS writes it after a number.
+    pub fn suffix(self) -> &'static str {
+        match self {
+            Unit::Px => "px",
+            Unit::Percent => "%",
+            Unit::Mm => "mm",
+            Unit::Cm => "cm",
+            Unit::In => "in",
+            Unit::Pt => "pt",
+            Unit::Em => "em",
+        }
+    }
+}
+
+impl Size {
+    /// Reads a size such as `50`, `50%` or `30mm`. `inf`, `NaN`, an overflow such as `1e400`,
+    /// and a negative number parse as an `f64` but are no size.
+    pub fn parse(value: &str) -> Option<Size> {
+        const UNITS: [Unit; 7] = [
+            Unit::Px,
+            Unit::Percent,
+            Unit::Mm,
+            Unit::Cm,
+            Unit::In,
+            Unit::Pt,
+            Unit::Em,
+        ];
+        let (number, unit) = UNITS
+            .iter()
+            .find_map(|unit| Some((value.strip_suffix(unit.suffix())?, *unit)))
+            .unwrap_or((value, Unit::Px));
+        let value = number.parse::<f64>().ok()?;
+        (value.is_finite() && value >= 0.0).then_some(Size { value, unit })
+    }
+}
+
 /// Where a link or image points to.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Target {
@@ -331,6 +397,36 @@ pub fn visit_inlines_mut(inlines: &mut [Inline], f: &mut dyn FnMut(&mut Inline))
             | Inline::Underline(children) => visit_inlines_mut(children, f),
             Inline::Link(link) => visit_inlines_mut(&mut link.content, f),
             _ => {}
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Size, Unit};
+
+    #[test]
+    fn an_image_size_is_kept_only_as_a_finite_number_that_is_not_negative() {
+        let kept = [
+            ("50", 50.0, Unit::Px),
+            ("50.5", 50.5, Unit::Px),
+            ("0", 0.0, Unit::Px),
+            ("50%", 50.0, Unit::Percent),
+            ("30mm", 30.0, Unit::Mm),
+            ("10px", 10.0, Unit::Px),
+            ("2em", 2.0, Unit::Em),
+            ("1cm", 1.0, Unit::Cm),
+            ("0.5in", 0.5, Unit::In),
+            ("12pt", 12.0, Unit::Pt),
+        ];
+        for (text, value, unit) in kept {
+            assert_eq!(Size::parse(text), Some(Size { value, unit }), "{text}");
+        }
+        for text in [
+            "-50", "-50%", "-5mm", "-0.5in", "inf", "-inf", "nan", "1e400", "inf%", "nan%",
+            "1e400%", "1e400mm", "", "%", "mm", "50vw", "50 mm", "fifty",
+        ] {
+            assert_eq!(Size::parse(text), None, "{text}");
         }
     }
 }

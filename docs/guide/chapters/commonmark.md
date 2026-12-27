@@ -181,8 +181,9 @@ An image is written like a link with a `!` in front; the text in brackets descri
 ```
 
 Attributes in braces right after the image set its size and alignment. `width` and `height` take
-a bare number in pixels or a length such as `50%` or `4cm`; `align` takes `left`, `center` or
-`right`, and `left` and `right` let the text flow around the image.
+a bare number in pixels, or a number in `px`, `%`, `mm`, `cm`, `in`, `pt` or `em`, such as `50%`
+or `4cm`. Every output leaves out any other size, such as a negative one. `align` takes `left`,
+`center` or `right`, and `left` and `right` let the text flow around the image.
 
 ```md
 ![The Nectar logo](../img/logo.png){width=96 align=center}
