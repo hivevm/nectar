@@ -30,7 +30,7 @@ before the first line.
    Each followed a release of `nuc` that changed one mechanic the *Decision* names. Each cost two
    rounds of review, one of them a repeat, and between 96632 + 3963101 cached and 189571 +
    8798281 cached tokens. #67 and #69 each moved the citations in 12 files outside `docs/`
-   (27295b0, af8e763), 2 of the 24 changes this revision counted. The title grew from 22 words
+   (27295b0, af8e763), 2 of the 24 changes this revision counted. The title grew from 23 words
    to 35.
    Candidates for the human:
    - the successor states what the gate must hold, and leaves how `nuc` spells it, such as a key
