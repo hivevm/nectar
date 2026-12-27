@@ -54,7 +54,7 @@ rules = [
   "traceability/sensor-tests",
 ]
 
-# The workflows that are no gate (OPS-nuc-gates-linux-holds-platforms §6): github/check-lists
+# The workflows that are no gate (OPS-nuc-gates-timed-tests-alone §6): github/check-lists
 # holds none of their jobs to the gate, and fails on a script they start by
 # 'run: bash scripts/<name>.sh' that no [[check]] table runs. platforms.yml reports macOS and
 # Windows; nectar-release.yml publishes a release.
@@ -80,7 +80,7 @@ run = [
   ".github/scripts/sensor-repo-settings.sh", ".github/scripts/test-sensor-repo-settings.sh",
 ]
 
-# Nectar's own checks (OPS-nuc-gates-linux-holds-platforms and the ADRs each script's header
+# Nectar's own checks (OPS-nuc-gates-timed-tests-alone and the ADRs each script's header
 # names). Each is bash, run without a shell between, and ShellCheck covers them all.
 
 [[check]]
@@ -122,7 +122,7 @@ label = "Release"
 run = ["bash", "scripts/release.sh"]
 
 # Last of the tables: scripts/check-timed.sh waits only for the checks started before it
-# (OPS-nuc-gates-linux-holds-platforms §4).
+# (OPS-nuc-gates-timed-tests-alone §4).
 [[check]]
 label = "Timed tests"
 run = ["bash", "scripts/check-timed.sh"]

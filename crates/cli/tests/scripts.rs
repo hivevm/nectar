@@ -1,6 +1,6 @@
 //! The check scripts that build Nectar, which `nuc gate` runs side by side.
 //!
-//! Verifies: OPS-nuc-gates-linux-holds-platforms
+//! Verifies: OPS-nuc-gates-timed-tests-alone
 
 use std::fs;
 use std::path::Path;
