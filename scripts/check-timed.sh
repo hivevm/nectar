@@ -7,7 +7,7 @@
 # nuc gate, which the git hooks and CI run, starts the checks of nuc.toml in order but knows no
 # wait between them, so under it this script waits itself, until the gate has no other check
 # running. .github/workflows/platforms.yml runs it after scripts/check-build.sh
-# (OPS-nuc-gates-linux-platforms-report).
+# (OPS-nuc-gates-linux-holds-platforms).
 #
 # Needs cargo on PATH, as scripts/check-build.sh does, and ps for the wait under 'nuc gate'. The ps
 # of Git for Windows cannot name a parent, so there the script does not wait.
