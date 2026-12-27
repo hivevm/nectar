@@ -87,6 +87,14 @@ expect "the Dev Container without cargo-about" \
   "$(copy setup .devcontainer/setup.sh '/^CARGO_ABOUT_VERSION=/d')" 1 \
   "do not install one version of cargo-about"
 
+expect "the build job without a current bash" \
+  "$(copy bash $RELEASE '/^ +run: brew install bash$/d')" 1 \
+  "runs a script on macOS before it installs a current bash"
+expect "the current bash installed after the script" \
+  "$(copy late $RELEASE '/^ +run: brew install bash$/d
+    s/^( +run: bash scripts\/release\.sh package .*)$/\1\n      - run: brew install bash/')" 1 \
+  "runs a script on macOS before it installs a current bash"
+
 expect "a built target without notices" \
   "$(copy targets scripts/release.sh \
     's/^  aarch64-apple-darwin x86_64-pc-windows-msvc\)/  aarch64-apple-darwin)/')" 1 \

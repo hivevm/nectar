@@ -6,7 +6,9 @@
 # 2.35, never on a *-latest runner. scripts/release.sh checks what the release packs.
 #
 # The gate, the release and the Dev Container install one version of cargo-about, and the release
-# has an archive for each target scripts/release.sh writes the notices of.
+# has an archive for each target scripts/release.sh writes the notices of. The build job installs a
+# current bash before it runs a script, since a macOS runner ships bash 3.2, below the floor of
+# .agents/lib/bash.sh.
 #
 # Verifies: OPS-release-archives-attested, OPS-crate-notices-by-cargo-about
 #
@@ -52,6 +54,18 @@ versions="$(about 'CARGO_ABOUT_VERSION=' .devcontainer/setup.sh
 if [[ "$(wc -l <<< "$versions")" != 3 || "$(sort -u <<< "$versions" | wc -l)" != 1 ]]; then
   echo "the Dev Container, checks.yml and nectar-release.yml do not install one version of" \
     "cargo-about: ${versions//$'\n'/, }" >&2
+  errors=1
+fi
+# A macOS runner ships bash 3.2, and the scripts stop below 4.4: the build job installs a current
+# bash on a step before the first that runs a script.
+build="$(awk '/^  build:$/ { found = 1; next } found && /^  [a-z]/ { exit } found' "$workflow")"
+brew="$(grep -nE '^ +run: brew install bash$' <<< "$build" | head -n 1 | cut -d: -f1)"
+script="$(grep -nE '^ +run: bash (scripts|\.github/scripts)/' <<< "$build" | head -n 1 \
+  | cut -d: -f1)"
+if grep -q 'os: macos' <<< "$build" && [[ -z "$brew" || (-n "$script" && "$script" -lt "$brew") ]]
+then
+  echo "the build job of nectar-release.yml runs a script on macOS before it installs a current" \
+    "bash by brew install bash" >&2
   errors=1
 fi
 built="$(sed -nE 's/^ +- target: ([^ ]+)$/\1/p' "$workflow" | sort)"
