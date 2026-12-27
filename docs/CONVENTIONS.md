@@ -36,4 +36,4 @@ none. Few entries that hold beat many that are skimmed; which go is
 - **A fix to how one output reads the source is made in every output** — the change searches the
   other renderers for the same reading and fixes each in the same change, since Q-2 holds them to
   one meaning. The PDF left out a negative image size while the website still wrote it, and a
-  third change had to follow (#58, #62).
+  third change had to follow (#56, #58, #62).
