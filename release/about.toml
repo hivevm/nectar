@@ -3,8 +3,8 @@
 # the licences differ from those deny.toml allows.
 
 # In order of preference. Where a crate ships no text, cargo-about takes the standard one. So
-# Apache-2.0 comes first and CC0-1.0 before 0BSD: neither has a copyright notice to fill in, only the
-# appendix of Apache-2.0 shows how to write one.
+# Apache-2.0 comes first and CC0-1.0 before 0BSD: neither has a copyright notice to fill in, only
+# the appendix of Apache-2.0 shows how to write one.
 accepted = [
   "Apache-2.0",
   "MIT",

@@ -474,8 +474,9 @@ missing_notices() {
 }
 
 # styles_noticed <notice> <sha256> <package>... — whether the notice names the CSL project, its
-# repositories and the licence of its styles, and the packages are one hayagriva whose NOTICE has that
-# sum and whose styles and locales each name that licence, but for alphanumeric, a work of Typst.
+# repositories and the licence of its styles, and the packages are one hayagriva whose NOTICE has
+# that sum and whose styles and locales each name that licence, but for alphanumeric, a work of
+# Typst.
 styles_noticed() {
   local notice="$1" sum="$2" address other errors=0
   shift 2
@@ -607,9 +608,10 @@ write_notices() {
 }
 
 # pack <target> <version> <binary> <crates notice> <directory> — packs the binary, LICENSE and the
-# NOTICE of an archive, which carries the licence texts the crates' NOTICEs cite and then the notices
-# of the crates compiled in, as nectar-<version>-<target>/ into nectar-<version>-<target>.tar.gz, or
-# .zip for Windows, in the directory, and prints the archive's name.
+# NOTICE of an archive, which carries the licence texts the crates' NOTICEs cite and then the
+# notices of the crates compiled in, as nectar-<version>-<target>/ into
+# nectar-<version>-<target>.tar.gz, or .zip for Windows, in the directory, and prints the archive's
+# name.
 pack() {
   local target="$1" version="$2" binary="$3" crates_notice="$4" dir="$5" name archive stage
   name="nectar-$version-$target"
