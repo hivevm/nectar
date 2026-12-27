@@ -242,8 +242,18 @@ fn a_one_line_edit_of_the_guide_rebuilds_in_under_200_ms() {
     let median = warm[warm.len() / 2];
     assert!(
         median < 200,
-        "the median rebuild took {median} ms, of {timings:?} ms with the first one cold"
+        "the median rebuild took {median} ms, of {timings:?} ms with the first one cold, at {}",
+        host_load()
     );
+}
+
+/// The load of the host where the system names it, so that a red run shows whether something
+/// outside the gate kept the machine busy: the gate waits only for its own checks.
+fn host_load() -> String {
+    let cores = std::thread::available_parallelism().map_or(0, |n| n.get());
+    let load = fs::read_to_string("/proc/loadavg").ok();
+    let load = load.as_deref().and_then(|l| l.split_whitespace().next());
+    format!("a load of {} on {cores} cores", load.unwrap_or("unknown"))
 }
 
 #[test]
