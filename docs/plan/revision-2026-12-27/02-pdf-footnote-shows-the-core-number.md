@@ -38,8 +38,9 @@ human with the evidence and leaves that output's code as it is.
 - [ ] Given a document model whose footnotes open in another order than their numbers, built by
       the test, when the PDF writer writes it, then each mark shows the core's number, not the
       order in which the footnote opened.
-- [ ] Given the same document, when it builds to the print view, then the mark at each reference
-      and at each note shows the core's number, as Paged.js lays it out.
+- [ ] Given the same document, when it builds to the print view, then the HTML of the print view
+      carries the core's number at each reference and at each note, and a demo in a browser shows
+      Paged.js keeps it.
 - [ ] Given the existing footnote tests of `crates/pdf/src/typeset.rs` and
       `crates/html/tests/build.rs`, when the change lands, then each still passes, or the hand-off
       names why it changed.
