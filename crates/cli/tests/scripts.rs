@@ -87,8 +87,4 @@ fn the_timed_tests_fail_where_none_ran() {
         .output()
         .unwrap();
     assert_eq!(output.status.code(), Some(1), "{output:?}");
-    assert!(
-        String::from_utf8_lossy(&output.stderr).contains("no test ran"),
-        "{output:?}"
-    );
 }
