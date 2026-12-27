@@ -1,4 +1,4 @@
-# cargo-deny configuration, run by scripts/check-build.sh (OPS-nuc-gates-cargo-on-linux).
+# cargo-deny configuration, run by scripts/check-build.sh (OPS-nuc-gates-merges-on-linux).
 
 [graph]
 all-features = true

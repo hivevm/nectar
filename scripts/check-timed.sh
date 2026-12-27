@@ -7,7 +7,7 @@
 # The script waits for nothing itself: its table in nuc.toml sets alone = true, so nuc gate, which
 # the git hooks and CI run, starts it after every other check and nothing beside it, and
 # .github/workflows/platforms.yml runs it after scripts/check-build.sh
-# (OPS-nuc-gates-cargo-on-linux §4).
+# (OPS-nuc-gates-merges-on-linux §4).
 #
 # Needs cargo on PATH, as scripts/check-build.sh does.
 #
