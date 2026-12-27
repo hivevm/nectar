@@ -38,7 +38,8 @@ before the first line.
 
 Ticket 05 may move the *Enforcement* line "The tests that cite Q-2, Q-3 and Q-4 build
 `docs/guide/`" (its draft B). One successor carries both where the human decides both, since each
-supersession costs a cycle of its own.
+supersession costs a cycle of its own. Where ticket 05 is still open, the session asks the human
+to decide it first.
 
 ## Acceptance criteria
 
@@ -60,8 +61,7 @@ supersession costs a cycle of its own.
 
 ## Blocked by
 
-- None (can start immediately). Where ticket 05 is still open, the session asks the human to
-  decide it first.
+- None (can start immediately)
 
 ## Mode
 
