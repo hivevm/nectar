@@ -1018,6 +1018,10 @@ mod tests {
         for expected in ["Alpha|2| Beta|1| Gamma|2", "2|Two", "1|One|3", "3|Three"] {
             assert!(laid_out.contains(expected), "{expected}: {laid_out}");
         }
+        // A later reference repeats the number and opens no second note.
+        for note in ["One", "Two", "Three"] {
+            assert_eq!(laid_out.matches(note).count(), 1, "{note}: {laid_out}");
+        }
     }
 
     #[test]
