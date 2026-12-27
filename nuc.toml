@@ -121,8 +121,9 @@ run = ["bash", "scripts/check-epub.sh"]
 label = "Release"
 run = ["bash", "scripts/release.sh"]
 
-# Last of the tables: scripts/check-timed.sh waits only for the checks started before it
+# nuc gate runs the timed tests after every other check, with nothing beside them
 # (OPS-nuc-gates-timed-tests-alone §4).
 [[check]]
 label = "Timed tests"
 run = ["bash", "scripts/check-timed.sh"]
+alone = true

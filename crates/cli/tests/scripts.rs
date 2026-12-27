@@ -30,53 +30,65 @@ fn no_check_script_builds_nectar_by_itself() {
     assert!(read > 0, "no check script was read");
 }
 
-/// `nuc gate`, which the git hooks and CI run, starts the timed tests beside the checks still
-/// running, and knows no wait of its own. The stand-in for the gate has one other
-/// check, which ends only once check-timed.sh has looked for it or has started cargo.
+/// `nuc gate` runs a check whose table sets `alone = true` after every other check, with nothing
+/// beside it, so the timed tests get the machine to themselves; the tests of nuc-tools hold what
+/// the key does, this one that the table of the timed tests sets it.
+#[test]
+fn the_table_of_the_timed_tests_runs_them_alone() {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../nuc.toml");
+    let config: toml::Table = fs::read_to_string(path).unwrap().parse().unwrap();
+    let checks = config["check"].as_array().unwrap();
+    let timed: Vec<_> = checks
+        .iter()
+        .filter(|check| {
+            let run: Vec<_> = check["run"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|a| a.as_str())
+                .collect();
+            run == [Some("bash"), Some("scripts/check-timed.sh")]
+        })
+        .collect();
+    assert_eq!(timed.len(), 1, "one table runs scripts/check-timed.sh");
+    assert_eq!(
+        timed[0].get("alone").and_then(toml::Value::as_bool),
+        Some(true),
+        "the table of the timed tests sets alone = true"
+    );
+}
+
+/// A timed test that lost its ignore attribute runs among the parallel tests again, and
+/// check-timed.sh would pass on nothing; it fails where no timed test ran.
 #[cfg(unix)]
 #[test]
-fn the_timed_tests_wait_for_every_other_check_of_the_gate() {
+fn the_timed_tests_fail_where_none_ran() {
     use std::os::unix::fs::PermissionsExt;
     use std::process::Command;
 
-    let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join("timed-tests-wait");
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join("timed-tests-none");
     let _ = fs::remove_dir_all(&dir);
     let bin = dir.join("bin");
     fs::create_dir_all(&bin).unwrap();
-    for (name, body) in [
-        (
-            "ps",
-            r#"touch "$DIR/looked"; PATH="$REAL_PATH" exec ps "$@""#,
-        ),
-        (
-            "cargo",
-            r#"[ -e "$DIR/ended" ] || touch "$DIR/beside"; touch "$DIR/looked"; echo "1 passed; 0 failed""#,
-        ),
-    ] {
-        let path = bin.join(name);
-        fs::write(&path, format!("#!/bin/sh\n{body}\n")).unwrap();
-        fs::set_permissions(&path, fs::Permissions::from_mode(0o755)).unwrap();
-    }
-    let gate = r#"
-        (until [ -e "$DIR/looked" ]; do sleep 0.1; done; touch "$DIR/ended") &
-        NUC_GATE_LOCK_HOLDER=1 PATH="$DIR/bin:$PATH" bash "$SCRIPT"
-        code=$?
-        touch "$DIR/looked"
-        wait
-        exit "$code"
-    "#;
+    let cargo = bin.join("cargo");
+    fs::write(
+        &cargo,
+        "#!/bin/sh\necho 'test result: ok. 0 passed; 0 failed; 0 ignored'\n",
+    )
+    .unwrap();
+    fs::set_permissions(&cargo, fs::Permissions::from_mode(0o755)).unwrap();
     let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../scripts/check-timed.sh");
+    let mut path = std::ffi::OsString::from(&bin);
+    path.push(":");
+    path.push(std::env::var_os("PATH").unwrap());
     let output = Command::new("bash")
-        .args(["-c", gate])
-        .env("DIR", &dir)
-        .env("SCRIPT", script)
-        .env("REAL_PATH", std::env::var_os("PATH").unwrap())
+        .arg(script)
+        .env("PATH", path)
         .output()
         .unwrap();
-    assert!(output.status.success(), "{output:?}");
-    assert!(dir.join("ended").exists());
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
     assert!(
-        !dir.join("beside").exists(),
-        "cargo started while another check of the gate ran"
+        String::from_utf8_lossy(&output.stderr).contains("no test ran"),
+        "{output:?}"
     );
 }

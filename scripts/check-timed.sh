@@ -4,13 +4,12 @@
 # another, and at least one of them. A bound in milliseconds, such as Q-4's rebuild in under
 # 200 ms, holds only on a machine that runs nothing else beside the test: the parallel tests of
 # scripts/check-build.sh and the other checks of 'nuc gate' decide the timing as much as the code.
-# nuc gate, which the git hooks and CI run, starts the checks of nuc.toml in order but knows no
-# wait between them, so under it this script waits itself, until the gate has no other check
-# running. .github/workflows/platforms.yml runs it after scripts/check-build.sh
-# (OPS-nuc-gates-timed-tests-alone).
+# The script waits for nothing itself: its table in nuc.toml sets alone = true, so nuc gate, which
+# the git hooks and CI run, starts it after every other check and nothing beside it, and
+# .github/workflows/platforms.yml runs it after scripts/check-build.sh
+# (OPS-nuc-gates-timed-tests-alone §4).
 #
-# Needs cargo on PATH, as scripts/check-build.sh does, and ps for the wait under 'nuc gate'. The ps
-# of Git for Windows cannot name a parent, so there the script does not wait.
+# Needs cargo on PATH, as scripts/check-build.sh does.
 #
 #     scripts/check-timed.sh
 # Exit code 0 when every timed test passes, 1 otherwise.
@@ -26,18 +25,6 @@ usage="scripts/check-timed.sh [--root <dir>]"
 enter_root "${BASH_SOURCE[0]}" "$usage" "$@"
 set -- "${ARGS[@]}"
 rest_args "${BASH_SOURCE[0]}" "$usage" 0 "$@"
-
-# 'nuc gate' hands NUC_GATE_LOCK_HOLDER to each check it starts, as a child of its own. This one is
-# the last of the list, so every other check has started by now.
-others_run() {
-  ps -A -o ppid= -o pid= 2>/dev/null |
-    awk -v gate="$PPID" -v self="$$" '$1 == gate && $2 != self { n++ } END { exit !n }'
-}
-if [[ -n "${NUC_GATE_LOCK_HOLDER:-}" ]]; then
-  ps -A -o ppid= -o pid= > /dev/null 2>&1 \
-    || echo "note: ps names no parents here, so the timed tests may run beside other checks" >&2
-  while others_run; do sleep 1; done
-fi
 
 # The output is read for the count of tests that ran: with none, the check would pass on nothing,
 # and a timed test that lost its #[ignore] would run beside the others again unnoticed.
