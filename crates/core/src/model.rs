@@ -279,7 +279,8 @@ impl Size {
             .iter()
             .find_map(|unit| Some((value.strip_suffix(unit.suffix())?, *unit)))
             .unwrap_or((value, Unit::Px));
-        let value = number.parse::<f64>().ok()?;
+        // Adding zero turns `-0` into `0`.
+        let value = number.parse::<f64>().ok()? + 0.0;
         (value.is_finite() && value >= 0.0).then_some(Size { value, unit })
     }
 }
@@ -422,6 +423,8 @@ mod tests {
         for (text, value, unit) in kept {
             assert_eq!(Size::parse(text), Some(Size { value, unit }), "{text}");
         }
+        let zero = Size::parse("-0").expect("-0 is zero");
+        assert!(zero.value.is_sign_positive(), "{zero:?}");
         for text in [
             "-50", "-50%", "-5mm", "-0.5in", "inf", "-inf", "nan", "1e400", "inf%", "nan%",
             "1e400%", "1e400mm", "", "%", "mm", "50vw", "50 mm", "fifty",

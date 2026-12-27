@@ -1145,6 +1145,8 @@ fn the_website_the_print_view_and_the_epub_keep_the_same_image_sizes() {
             "![w{i}](logo.png){{width={value}}}\n\n![h{i}](logo.png){{height={value}}}\n\n"
         ));
     }
+    // Both on one image, the height written first and one size left out.
+    main.push_str("![both](logo.png){height=30mm width=50 height=-1}\n\n");
     let build = project(&[("nectar.toml", ENABLED), ("main.md", &main)]).build(&[
         &HtmlRenderer::default(),
         &PrintRenderer,
@@ -1157,6 +1159,10 @@ fn the_website_the_print_view_and_the_epub_keep_the_same_image_sizes() {
         ("EPUB", chapters(&contents(&build, "epub/main.epub"))),
     ];
     for (output, text) in &outputs {
+        assert!(
+            text.contains("alt=\"both\" style=\"width:50px;height:30mm;\""),
+            "{output}: {text}"
+        );
         for (i, (value, css)) in cases.iter().enumerate() {
             for (alt, name) in [(format!("w{i}"), "width"), (format!("h{i}"), "height")] {
                 let at = text
