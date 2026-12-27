@@ -60,7 +60,7 @@ fi
 # bash on a step before the first that runs a script.
 build="$(awk '/^  build:$/ { found = 1; next } found && /^  [a-z]/ { exit } found' "$workflow")"
 brew="$(grep -nE '^ +run: brew install bash$' <<< "$build" | head -n 1 | cut -d: -f1)"
-script="$(grep -nE '^ +run: bash (scripts|\.github/scripts)/' <<< "$build" | head -n 1 \
+script="$(grep -nE '^ +(run: )?bash (scripts|\.github/scripts)/' <<< "$build" | head -n 1 \
   | cut -d: -f1)"
 if grep -q 'os: macos' <<< "$build" && [[ -z "$brew" || (-n "$script" && "$script" -lt "$brew") ]]
 then
