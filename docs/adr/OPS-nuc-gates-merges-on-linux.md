@@ -38,8 +38,9 @@ The design revision of 2026-12-27 found two things about OPS-nuc-gates-timed-tes
 OPS-nuc-gates-cargo-on-linux settled both. Its review found that clause 6 named a job without a
 runner by "a job that ends before any step ran". A job that fails in its setup, such as on a
 pinned action it cannot resolve, ends that way too, and its failure is a result. GitHub marks a
-job without a runner by itself: it cancels the job after 15 minutes with the annotation "The job
-was not acquired by Runner of type hosted even after multiple attempts". The clause also left
+job without a runner by itself: it cancels the job, in the runs read here after 15 to 20 minutes,
+with the annotation "The job was not acquired by Runner of type hosted even after multiple
+attempts". The clause also left
 open a job that is still queued.
 
 A timed test, such as Q-4's rebuild in under 200 ms, holds its bound only on a machine that runs
@@ -85,8 +86,7 @@ and only report macOS and Windows.
    - `scripts/check-timed.sh` must fail where no timed test ran.
 5. **The gate in CI.** The one job of `checks.yml` sets up the stable toolchain with the
    WebAssembly target, cargo-deny, strace, Graphviz, and nuc on Linux. It then runs `nuc gate` on
-   one step. That job is the one required check. Its flags are `checks.yml`'s, held by nuc's own
-   rule.
+   one step. That job is the one required check.
 6. **macOS and Windows.** A workflow of its own runs `scripts/check-build.sh` and then
    `scripts/check-timed.sh` on macOS and Windows.
    - It runs on every pull request, on every push to `main`, and once a week.
@@ -99,8 +99,8 @@ and only report macOS and Windows.
      on the green result of the other system.
    - A job that is still queued has no result yet. The maintainer waits until a runner takes it
      or GitHub cancels it.
-   - Where neither system has a result, the maintainer reruns the jobs and does not merge until one
-     is green.
+   - Where GitHub cancelled the jobs of both systems because no runner took them, the maintainer
+     reruns them and does not merge until one is green.
 7. **WebAssembly.** [ENG-textmate-native-only](ENG-textmate-native-only.md) says which crates the
    WebAssembly step links.
 8. **Sensors.** `nuc sense tests-kept` reports deleted tests and added `#[ignore]` markers. The
@@ -140,8 +140,8 @@ None.
   OPS-nuc-gates-cargo-on-linux. It did not stand: a job that fails in its setup ends so too, and
   GitHub names a job without a runner by its cancellation and annotation.
 - **A job still queued is no result once the other system is green** — the maintainer merges
-  without waiting for the cancellation. Not chosen: a runner may still take the job, and the
-  wait is 15 minutes at most.
+  without waiting for the cancellation. Not chosen: a runner may still take the job, and GitHub
+  cancelled each such job read here within 20 minutes.
 - **The flag `--ci` named in clause 5** — as in OPS-nuc-gates-timed-tests-alone. Not chosen: a
   flag is a mechanic of nuc, which `checks.yml` spells and nuc's rule holds.
 - **The template's runner `scripts/check-all.sh` as the gate** — the job on Linux calls the
@@ -217,6 +217,8 @@ None.
 - Run 52044436714 of the workflow Platforms, read with `gh run view` on 2026-12-27: the job on
   macOS queued from 02:28:35 to 02:43:35, ran no step, and carries the annotation "The job was not
   acquired by Runner of type hosted even after multiple attempts".
+- Run 52042202610 of the workflow Platforms, read with `gh run view` on 2026-12-27: the job on
+  macOS queued from 02:08:33 to 02:28:34, ran no step, and carries the same annotation.
 - NUC v0.15.0 — <https://github.com/hivevm/nuc/releases/tag/v0.15.0>: the release notes, read on
   2026-12-25. The runner and the template scripts leave, `[[check]]` tables take the project's
   own checks, and the CI step becomes `nuc gate --verbose --ci "$INTO" "$BASE" "$HEAD_SHA"`.
