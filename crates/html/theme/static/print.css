@@ -136,6 +136,17 @@ body.print hr { height: 0; margin: 0; background: none; break-after: page; }
   line-height: 1.4;
 }
 
+/* The HTML carries the number the core gave each footnote, at its reference and in its note,
+   so the numbers Paged.js counts are not shown. */
+
+.footnote::footnote-call {
+  content: none;
+}
+
+.footnote::footnote-marker {
+  content: none;
+}
+
 /* Watermark behind every page but the cover */
 
 .watermark .pagedjs_page:not(.pagedjs_cover_page) .pagedjs_pagebox {

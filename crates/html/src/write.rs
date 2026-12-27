@@ -409,8 +409,14 @@ impl PageWriter<'_> {
         if let Some(notes) = self.inline_notes {
             let first = self.footnotes.insert(number);
             match notes.iter().find(|note| note.number == number) {
+                // The reference and the note carry the core's number, which print.css shows in
+                // place of the counter of Paged.js.
                 Some(note) if first => {
-                    self.out.push_str("<span class=\"footnote\">");
+                    let _ = write!(
+                        self.out,
+                        "<sup class=\"footnote-ref\">{number}</sup><span class=\"footnote\">\
+                         <sup class=\"footnote-number\">{number}</sup> "
+                    );
                     self.blocks(&note.blocks, true);
                     self.out.push_str("</span>");
                 }

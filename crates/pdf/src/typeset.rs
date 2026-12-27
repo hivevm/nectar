@@ -595,8 +595,13 @@ impl<'a> Typesetter<'a> {
         let document = self.document;
         let note = document.footnotes.iter().find(|note| note.number == number);
         match note {
+            // The mark and the note show the core's number, not the count of Typst's counter.
             Some(note) if self.footnotes_written.insert(number) => {
-                self.out.push_str("#footnote[");
+                let _ = write!(
+                    self.out,
+                    "#footnote(numbering: (..) => {})[",
+                    string(&number.to_string())
+                );
                 self.note(note);
                 self.out.push_str("];");
             }
@@ -938,13 +943,13 @@ mod tests {
     }
 
     #[test]
-    fn footnotes_open_in_the_order_of_their_numbers_as_typst_counts_them() {
-        // The core numbers a footnote referenced from a footnote right after its parent. Typst
-        // numbers each #footnote in the order it opens, so the two agree only while the k-th
-        // footnote opened is number k, and a later reference repeats that number.
+    fn every_footnote_mark_shows_the_number_the_core_gave_it() {
+        // Footnote 2 opens first, and footnote 3 opens inside footnote 1, so Typst's own counter
+        // would number them 1, 2 and 3 in the order 2, 1, 3.
         let origin = Origin::new("main.md", 1);
-        let reference = |label: &str, number| Inline::FootnoteRef {
-            label: label.to_string(),
+        let text = |text: &str| Inline::Text(text.to_string());
+        let reference = |number: usize| Inline::FootnoteRef {
+            label: number.to_string(),
             number,
         };
         let paragraph = |inlines| Block {
@@ -969,22 +974,19 @@ mod tests {
                 title: "Manual".to_string(),
                 source: PathBuf::from("main.md"),
                 blocks: vec![paragraph(vec![
-                    Inline::Text("A".to_string()),
-                    reference("b", 1),
-                    Inline::Text(" D".to_string()),
-                    reference("d", 3),
-                    Inline::Text(" again".to_string()),
-                    reference("c", 2),
+                    text("Alpha"),
+                    reference(2),
+                    text(" Beta"),
+                    reference(1),
+                    text(" Gamma"),
+                    reference(2),
                 ])],
                 footnotes: Vec::new(),
             },
             footnotes: vec![
-                note(
-                    1,
-                    vec![Inline::Text("Bnote".to_string()), reference("c", 2)],
-                ),
-                note(2, vec![Inline::Text("Cnote".to_string())]),
-                note(3, vec![Inline::Text("Dnote".to_string())]),
+                note(1, vec![text("One"), reference(3)]),
+                note(2, vec![text("Two")]),
+                note(3, vec![text("Three")]),
             ],
             assets: BTreeMap::new(),
             downloads: BTreeMap::new(),
@@ -993,25 +995,29 @@ mod tests {
         let refused = HashMap::new();
         let mut typesetter = Typesetter::new(&document, &settings, &refused);
         typesetter.document("Site", &Page::from_settings(&settings).unwrap(), None, None);
-        let source = typesetter.out;
+        let world = crate::world::DocumentWorld::new(typesetter.out, typesetter.files);
+        let paged = typst::compile::<typst_layout::PagedDocument>(&world)
+            .output
+            .expect("the source compiles");
 
-        let mut opened: Vec<(usize, usize)> = document
-            .footnotes
-            .iter()
-            .map(|footnote| {
-                let BlockKind::Paragraph(inlines) = &footnote.blocks[0].kind else {
-                    panic!("expected a paragraph");
-                };
-                let text = Inline::plain_text(inlines);
-                (source.find(&text).expect(&text), footnote.number)
-            })
-            .collect();
-        opened.sort_unstable();
-        let numbers: Vec<usize> = opened.iter().map(|(_, number)| *number).collect();
-        assert_eq!(numbers, [1, 2, 3], "{source}");
-        let again = source.find(" again").expect("again");
-        assert_eq!(source[again..].matches("#footnote[").count(), 0, "{source}");
-        assert!(source[again..].contains("#super(\"2\")"), "{source}");
+        // The runs of text as Typst laid them out, each mark a run of its own.
+        fn runs(frame: &typst::layout::Frame, out: &mut Vec<String>) {
+            for (_, item) in frame.items() {
+                match item {
+                    typst::layout::FrameItem::Group(group) => runs(&group.frame, out),
+                    typst::layout::FrameItem::Text(text) => out.push(text.text.to_string()),
+                    _ => {}
+                }
+            }
+        }
+        let mut laid_out = Vec::new();
+        for page in paged.pages() {
+            runs(&page.frame, &mut laid_out);
+        }
+        let laid_out = laid_out.join("|");
+        for expected in ["Alpha|2| Beta|1| Gamma|2", "2|Two", "1|One|3", "3|Three"] {
+            assert!(laid_out.contains(expected), "{expected}: {laid_out}");
+        }
     }
 
     #[test]
