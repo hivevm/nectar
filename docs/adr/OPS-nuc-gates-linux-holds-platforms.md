@@ -130,8 +130,8 @@ None.
   `.github/scripts/` that compares the scripts of the workflow with the declared checks. Not
   chosen: nuc's rule decides it.
 - **No form for the steps of the workflow** — the rule holds what it reads, and the review the
-  rest. Not chosen: a step in another form would pass the rule unseen, and the review would have
-  to remember a form the rule cannot see.
+  rest. Not chosen: a step in another form would pass the rule unseen, and no rule would name the
+  form the review holds the steps to.
 - **Linux only** — no build on the other two systems before a release. Not chosen: the
   specification has the command line run on all three, and a break would show first at a tag.
 - **`examples/demo` as the project the checks build** — a demo next to the guide. It did not
@@ -186,7 +186,8 @@ None.
 - Positive: the guide stays the one sample, and a feature that breaks breaks there first.
 - Negative: GitHub no longer blocks a merge that breaks macOS or Windows. Only the maintainer's
   reading of the workflow's result does.
-- Positive: a check holds the workflow on macOS and Windows to the scripts the gate runs.
+- Positive: a check holds each step of the form of clause 6 in the workflow on macOS and Windows
+  to the scripts the gate runs.
 - Negative: the steps of that workflow are bound to one form, and a step in another form passes
   the rule unseen.
 - Negative: the timed tests depend on `ps` to wait for the other checks. Where `ps` names no
