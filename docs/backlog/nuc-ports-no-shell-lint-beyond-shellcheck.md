@@ -8,15 +8,13 @@ every script under `scripts/`:
 - a script without `enter_root` and the bash floor of its library, `shell/root` and
   `shell/bash-floor`.
 
-Template release v0.15.0 removed the script. nuc 0.13.0 knows neither rule. The `[[check]]` table
-that the notes of v0.15.0 ask for runs ShellCheck alone. So a `sed -i` in `scripts/check-build.sh`
-passes `nuc gate` and the gate in CI, and only the workflow on macOS, which is no gate, fails.
-`shell/mode` reads `scripts/*.sh` and the skills' scripts. It no longer reads the adapter's scripts
-that moved to `.github/scripts/`. CONTRIBUTING.md, which the template carries, still says that
-`scripts/check-shell.sh` fails on a script without `enter_root`. The finding belongs upstream in
-hivevm/nuc-tools, and it reaches the template's text in hivevm/nuc.
+Template release v0.15.0 removed the script. nuc 0.15.0 still knows none of these rules; its
+`shell/` rules hold only the mode of a script, and from 0.15.0 on that of `.github/scripts/*.sh`
+too. The `[[check]]` tables of ShellCheck run ShellCheck alone. So a `sed -i` in
+`scripts/check-build.sh` passes `nuc gate` and the gate in CI, and only the workflow on macOS,
+which is no gate, fails. The finding belongs upstream in hivevm/nuc-tools.
 
-Where: the rules `shell/*` of hivevm/nuc-tools, and the paragraph on `enter_root` in
-CONTRIBUTING.md.
+Where: the rules `shell/*` of hivevm/nuc-tools.
 
-Reported upstream as <https://github.com/hivevm/nuc-tools/issues/218>, filed on 2026-12-25.
+Reported upstream as <https://github.com/hivevm/nuc-tools/issues/218>, filed on 2026-12-25; still
+open on 2026-12-27.
