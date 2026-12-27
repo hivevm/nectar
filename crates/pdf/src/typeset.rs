@@ -900,7 +900,6 @@ mod tests {
         assert!(margin("1e400mm").is_err());
     }
 
-    // Verifies: Q-2
     #[test]
     fn footnotes_open_in_the_order_of_their_numbers_as_typst_counts_them() {
         // The core numbers a footnote referenced from a footnote right after its parent. Typst
