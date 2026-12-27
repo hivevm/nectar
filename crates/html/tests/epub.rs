@@ -1120,3 +1120,66 @@ fn a_heading_writes_no_id_an_epub_cannot_hold() {
         "{warnings:?}"
     );
 }
+
+#[test]
+fn the_website_the_print_view_and_the_epub_keep_the_same_image_sizes() {
+    // The table of ticket 01; the PDF's test in `typeset.rs` takes the same values.
+    let cases = [
+        ("50", Some("50px")),
+        ("50.5", Some("50.5px")),
+        ("0", Some("0px")),
+        ("50%", Some("50%")),
+        ("30mm", Some("30mm")),
+        ("10px", Some("10px")),
+        ("2em", Some("2em")),
+        ("-50", None),
+        ("-50%", None),
+        ("-5mm", None),
+        ("inf", None),
+        ("nan", None),
+        ("1e400", None),
+    ];
+    let mut main = String::from("# Main\n\n");
+    for (i, (value, _)) in cases.iter().enumerate() {
+        main.push_str(&format!(
+            "![w{i}](logo.png){{width={value}}}\n\n![h{i}](logo.png){{height={value}}}\n\n"
+        ));
+    }
+    // Both on one image, the height written first; a second height is not read.
+    main.push_str("![both](logo.png){height=30mm width=50 height=-1}\n\n");
+    let build = project(&[("nectar.toml", ENABLED), ("main.md", &main)]).build(&[
+        &HtmlRenderer::default(),
+        &PrintRenderer,
+        &EpubRenderer::default(),
+    ]);
+    let page = |file: &str| String::from_utf8(build.files[Path::new(file)].clone()).unwrap();
+    let outputs = [
+        ("website", page("index.html")),
+        ("print view", page("print/index.html")),
+        ("EPUB", chapters(&contents(&build, "epub/main.epub"))),
+    ];
+    for (output, text) in &outputs {
+        assert!(
+            text.contains("alt=\"both\" style=\"width:50px;height:30mm;\""),
+            "{output}: {text}"
+        );
+        for (i, (value, css)) in cases.iter().enumerate() {
+            for (alt, name) in [(format!("w{i}"), "width"), (format!("h{i}"), "height")] {
+                let at = text
+                    .find(&format!("alt=\"{alt}\""))
+                    .unwrap_or_else(|| panic!("{output}: no {alt}: {text}"));
+                let end = text[at..].find('>').unwrap() + at;
+                let style = match css {
+                    Some(css) => format!(" style=\"{name}:{css};\""),
+                    None => String::new(),
+                };
+                assert!(
+                    text[at..end].starts_with(&format!("alt=\"{alt}\"{style}"))
+                        && (css.is_some() || !text[at..end].contains("style")),
+                    "{output}: {name}={value}: {}",
+                    &text[at..end]
+                );
+            }
+        }
+    }
+}

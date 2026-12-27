@@ -409,8 +409,14 @@ impl PageWriter<'_> {
         if let Some(notes) = self.inline_notes {
             let first = self.footnotes.insert(number);
             match notes.iter().find(|note| note.number == number) {
+                // The reference and the note carry the core's number; print.css hides the
+                // counters of Paged.js.
                 Some(note) if first => {
-                    self.out.push_str("<span class=\"footnote\">");
+                    let _ = write!(
+                        self.out,
+                        "<sup class=\"footnote-ref\">{number}</sup><span class=\"footnote\">\
+                         <sup class=\"footnote-number\">{number}</sup> "
+                    );
                     self.blocks(&note.blocks, true);
                     self.out.push_str("</span>");
                 }
@@ -456,29 +462,14 @@ impl PageWriter<'_> {
         }
         let mut style = String::new();
         let mut class = String::new();
+        for name in ["width", "height"] {
+            if let Some(size) = image.size(name) {
+                let _ = write!(style, "{name}:{}{};", size.value, size.unit.suffix());
+            }
+        }
         for (name, value) in &image.attributes {
-            match name.as_str() {
-                "width" | "height"
-                    if self.epub.is_some()
-                        && !value
-                            .chars()
-                            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '%')) => {}
-                // A negative size is no size, as in the PDF.
-                "width" | "height"
-                    if value
-                        .trim_end_matches(|c: char| c.is_alphabetic() || c == '%')
-                        .parse::<f64>()
-                        .is_ok_and(|n| n < 0.0) => {}
-                "width" | "height" => {
-                    let unit = if value.chars().all(|c| c.is_ascii_digit()) {
-                        "px"
-                    } else {
-                        ""
-                    };
-                    let _ = write!(style, "{name}:{value}{unit};");
-                }
-                "align" => class = format!(" class=\"align-{}\"", escape(value)),
-                _ => {}
+            if name == "align" {
+                class = format!(" class=\"align-{}\"", escape(value));
             }
         }
         let _ = write!(

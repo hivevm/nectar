@@ -250,7 +250,10 @@ fn print_view_is_one_paged_file_per_document() {
         "{print}"
     );
     assert!(
-        print.contains("<span class=\"footnote\">The note.\n</span>"),
+        print.contains(
+            "<sup class=\"footnote-ref\">1</sup><span class=\"footnote\">\
+             <sup class=\"footnote-number\">1</sup> The note.\n</span>"
+        ),
         "{print}"
     );
     assert!(
@@ -546,7 +549,40 @@ fn the_website_carries_the_notice_of_the_theme_and_each_licence_text_it_names() 
     }
 }
 
-// Verifies: Q-2
+#[test]
+fn the_print_view_carries_the_core_number_at_each_footnote_reference_and_note() {
+    let root = &MemoryFiles::new();
+    write(root, "nectar.toml", "[[document]]\nsource = \"main.md\"\n");
+    write(
+        root,
+        "main.md",
+        "# Manual\n\nA[^b] and D[^d], B again[^b].\n\n\
+         [^b]: Bnote[^c]\n\n[^c]: Cnote\n\n[^d]: Dnote\n",
+    );
+
+    let build = Project::load(Box::new(root.clone()))
+        .unwrap()
+        .build(&[&PrintRenderer]);
+    assert!(build.diagnostics.is_empty(), "{:?}", build.diagnostics);
+
+    // The core numbers b 1, c 2 right after the note that references it, and d 3.
+    let print = page(&build, "print/index.html");
+    let note = |number: usize, text: &str| {
+        format!(
+            "<sup class=\"footnote-ref\">{number}</sup><span class=\"footnote\">\
+             <sup class=\"footnote-number\">{number}</sup> {text}"
+        )
+    };
+    for expected in [
+        format!("A{}", note(1, "Bnote")),
+        format!("Bnote{}", note(2, "Cnote")),
+        format!(" and D{}", note(3, "Dnote")),
+        ", B again<sup class=\"footnote-ref\">1</sup>".to_string(),
+    ] {
+        assert!(print.contains(&expected), "{expected}: {print}");
+    }
+}
+
 #[test]
 fn the_website_lists_a_footnote_referenced_from_a_footnote() {
     let root = &MemoryFiles::new();
@@ -570,35 +606,4 @@ fn the_website_lists_a_footnote_referenced_from_a_footnote() {
         let end = main[item..].find("</li>").expect("</li>") + item;
         assert!(main[item..end].contains(text), "fn-{number}: {main}");
     }
-}
-
-// Verifies: Q-2
-#[test]
-fn a_negative_image_size_is_left_out_of_the_website_in_every_unit() {
-    let root = &MemoryFiles::new();
-    write(root, "nectar.toml", "[[document]]\nsource = \"main.md\"\n");
-    write(
-        root,
-        "main.md",
-        "# Manual\n\n![a](logo.png){width=-50}\n\n![b](logo.png){width=-50%}\n\n\
-         ![c](logo.png){height=-5mm}\n\n![d](logo.png){width=-0.5in}\n\n\
-         ![e](logo.png){width=50 height=30mm}\n\n![f](logo.png){width=0}\n",
-    );
-    write(root, "logo.png", "png");
-
-    let build = Project::load(Box::new(root.clone()))
-        .unwrap()
-        .build(&[&HtmlRenderer::default()]);
-    let main = page(&build, "index.html");
-    for alt in ["a", "b", "c", "d"] {
-        assert!(
-            main.contains(&format!("<img src=\"logo.png\" alt=\"{alt}\">")),
-            "{alt}: {main}"
-        );
-    }
-    assert!(
-        main.contains("alt=\"e\" style=\"width:50px;height:30mm;\""),
-        "{main}"
-    );
-    assert!(main.contains("alt=\"f\" style=\"width:0px;\""), "{main}");
 }

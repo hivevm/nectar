@@ -54,7 +54,7 @@ impl Fetcher for Http {
 
 // The golden path's test pattern: an adapter tested against a real counterpart on loopback, the
 // core's side against a fake behind the same port (nectar-core, download.rs).
-// Verifies: OPS-nuc-gates-timed-tests-alone
+// Verifies: OPS-nuc-gates-cargo-on-linux
 #[cfg(test)]
 mod tests {
     use super::*;

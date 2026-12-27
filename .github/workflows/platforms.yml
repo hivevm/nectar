@@ -1,9 +1,12 @@
 name: Platforms
 
-# Builds, tests, and lints Nectar on macOS and Windows (OPS-nuc-gates-timed-tests-alone §6).
+# Builds, tests, and lints Nectar on macOS and Windows (OPS-nuc-gates-cargo-on-linux §6).
 # It gates nothing: the one required check is the job of checks.yml, which runs on Linux. The
 # maintainer reads this workflow's result before merging a pull request, and does not merge while
-# it is red. nuc.toml names it under not_gates, and nuc gate runs the same scripts.
+# a job of it is red. A job that ended before any step ran got no runner and is no result: the
+# maintainer may merge on the other system's green result, and where neither system has a
+# result, reruns the jobs and does not merge until one is green. nuc.toml names it under
+# not_gates, and nuc gate runs the same scripts.
 # Each step that starts a script of scripts/ stays one line, run: bash scripts/<name>.sh, the one
 # form the rule github/check-lists reads (§6).
 

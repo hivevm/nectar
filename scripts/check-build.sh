@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Builds, tests and lints Nectar (OPS-nuc-gates-timed-tests-alone).
+# Builds, tests and lints Nectar (OPS-nuc-gates-cargo-on-linux).
 #
 # The one script behind the Build, Test & Run section of README.md: nuc gate runs it by its table
 # in nuc.toml before a push, in CI too, and .github/workflows/platforms.yml runs it on macOS and

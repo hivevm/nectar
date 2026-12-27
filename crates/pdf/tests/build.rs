@@ -516,3 +516,33 @@ fn contents(pdf: &[u8]) -> String {
     }
     text
 }
+
+#[test]
+fn each_footnote_mark_and_note_of_the_pdf_shows_the_core_number() {
+    let root = &MemoryFiles::new();
+    write(root, "nectar.toml", b"[[document]]\nsource = \"main.md\"\n");
+    write(
+        root,
+        "main.md",
+        b"# Manual\n\nA[^b] and D[^d].\n\n[^b]: Bnote[^c]\n\n[^c]: Cnote\n\n[^d]: Dnote\n",
+    );
+    let build = Project::load(Box::new(root.clone()))
+        .unwrap()
+        .build(&[&PdfRenderer]);
+    assert!(build.diagnostics.is_empty(), "{:?}", build.diagnostics);
+    let pdf = String::from_utf8_lossy(&build.files[Path::new("print/main.pdf")]).into_owned();
+
+    // Typst links each mark to its note and each note back, and names the number in the link.
+    let links: Vec<&str> = pdf
+        .split("/Contents(")
+        .skip(1)
+        .filter_map(|rest| rest.split(')').next())
+        .collect();
+    // The core numbers b 1, c 2 right after the note that references it, and d 3. The text marks
+    // b and d, the note of b marks c, and the notes follow.
+    assert_eq!(
+        links,
+        ["Footnote 1", "Footnote 3", "1", "Footnote 2", "2", "3"],
+        "{links:?}"
+    );
+}

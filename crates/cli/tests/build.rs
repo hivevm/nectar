@@ -619,7 +619,7 @@ fn live_markdown(dir: &Path) -> (Vec<String>, Vec<String>, Vec<String>) {
     (lines, fences, front)
 }
 
-// Verifies: OPS-nuc-gates-timed-tests-alone
+// Verifies: OPS-nuc-gates-cargo-on-linux
 #[test]
 fn the_guide_uses_every_feature_it_explains() {
     let guide = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/guide");
