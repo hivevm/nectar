@@ -1,6 +1,7 @@
 # The nuc the git hooks hand their work to (NUC-hooks-run-nuc §3): the minimum release, at least
 # the one the shims under .githooks/ come from, and the rules it runs: every hook/ rule of it, none
-# of which a project removes, and each rule of the list nuc carries for the template release.
+# of which a project removes, each rule of the list nuc carries for the template release, and
+# comments/width, which the project turns on (NUC-hooks-run-nuc, Latitude).
 minimum = "0.15.0"
 rules = [
   "boundary/core",
