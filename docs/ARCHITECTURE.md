@@ -38,7 +38,7 @@ the scripts under `.agents/` and `.github/scripts/`, ShellCheck, and Nectar's ow
 scripts under `scripts/` and `.github/scripts/` that also need the tools their headers name, such
 as cargo and Java. One job of `checks.yml` runs the gate on Linux; `platforms.yml` runs
 `scripts/check-build.sh` and `scripts/check-timed.sh` on macOS and Windows and only reports
-([OPS-nuc-gates-linux-platforms-report](adr/OPS-nuc-gates-linux-platforms-report.md)).
+([OPS-nuc-gates-linux-holds-platforms](adr/OPS-nuc-gates-linux-holds-platforms.md)).
 
 ## Building blocks
 
@@ -108,4 +108,4 @@ for the host and installs it only when it matches the checksums its caller carri
 and the installer before a tag is pushed
 ([OPS-release-archives-attested](adr/OPS-release-archives-attested.md)). The user guide in
 `docs/guide/` is the project the checks build
-([OPS-nuc-gates-linux-platforms-report](adr/OPS-nuc-gates-linux-platforms-report.md)).
+([OPS-nuc-gates-linux-holds-platforms](adr/OPS-nuc-gates-linux-holds-platforms.md)).
