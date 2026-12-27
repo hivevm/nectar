@@ -8,7 +8,6 @@
 # fails by nuc's sensor, which needs nuc on PATH, as nuc gate has it.
 #
 # Verifies: SEC-actions-pinned-by-sha
-# Inputs: .github/scripts/check-action-refs.sh .agents/lib/
 #
 # Usage:
 #     .github/scripts/test-check-action-refs.sh

@@ -7,8 +7,6 @@
 # unbroken copy passes, so the cases follow the files as they stand.
 #
 # Verifies: OPS-release-archives-attested, OPS-crate-notices-by-cargo-about
-# Inputs: .github/scripts/check-release-workflow.sh .github/workflows/nectar-release.yml
-#   .github/workflows/checks.yml .devcontainer/setup.sh scripts/release.sh .agents/lib/
 #
 # Usage:
 #     .github/scripts/test-check-release-workflow.sh
