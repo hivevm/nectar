@@ -40,7 +40,7 @@ tools their headers name, such as cargo and Java. The gate starts the timed test
 `scripts/check-timed.sh` only after every other check has ended, with nothing beside them. One
 job of `checks.yml` runs the gate on Linux; `platforms.yml` runs `scripts/check-build.sh` and
 `scripts/check-timed.sh` on macOS and Windows and only reports
-([OPS-nuc-gates-timed-tests-alone](adr/OPS-nuc-gates-timed-tests-alone.md)).
+([OPS-nuc-gates-cargo-on-linux](adr/OPS-nuc-gates-cargo-on-linux.md)).
 
 ## Building blocks
 
@@ -110,4 +110,4 @@ for the host and installs it only when it matches the checksums its caller carri
 and the installer before a tag is pushed
 ([OPS-release-archives-attested](adr/OPS-release-archives-attested.md)). The user guide in
 `docs/guide/` is the project the checks build
-([OPS-nuc-gates-timed-tests-alone](adr/OPS-nuc-gates-timed-tests-alone.md)).
+([OPS-nuc-gates-cargo-on-linux](adr/OPS-nuc-gates-cargo-on-linux.md)).

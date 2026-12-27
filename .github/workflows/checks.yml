@@ -26,7 +26,7 @@ name: Checks
 # The job sets up Nectar's toolchain before the gate step: Rust with the WebAssembly target, strace,
 # Graphviz, cargo-deny, and cargo-about, and the cache of EPUBCheck, which scripts/check-epub.sh pins
 # by version and checksum (G-13). macOS and Windows build in platforms.yml, which gates nothing
-# (OPS-nuc-gates-timed-tests-alone).
+# (OPS-nuc-gates-cargo-on-linux).
 #
 # The job is bounded by a timeout — a hung step would otherwise occupy a runner until the
 # platform's own six-hour limit — and the checkout runs with 'persist-credentials: false': the
