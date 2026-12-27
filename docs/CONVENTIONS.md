@@ -33,3 +33,7 @@ none. Few entries that hold beat many that are skimmed; which go is
   since `check_crate_notices` of `scripts/release.sh` passed on an empty list of packages and
   without the `NOTICE` of a real crate while it read the records of cargo-about
   ([OPS-crate-notices-by-cargo-about](adr/OPS-crate-notices-by-cargo-about.md)).
+- **A fix to how one output reads the source is made in every output** — the change searches the
+  other renderers for the same reading and fixes each in the same change, since Q-2 holds them to
+  one meaning. The PDF left out a negative image size while the website still wrote it, and a
+  third change had to follow (#56, #58, #62).

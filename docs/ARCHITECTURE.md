@@ -6,7 +6,7 @@
 > is updated in the same change as the structure it describes
 > ([NUC-documents-are-fixed](adr/NUC-documents-are-fixed.md)).
 >
-> **Last design revision:** 2026-12-25, due after 20 changes. The number is this project's to set
+> **Last design revision:** 2026-12-27, due after 20 changes. The number is this project's to set
 > ([NUC-design-is-revised §4](adr/NUC-design-is-revised.md)).
 
 ## Context
@@ -35,9 +35,11 @@ with their library under `.agents/lib/`, need git and bash alone
 it is installed ([NUC-hooks-run-nuc](adr/NUC-hooks-run-nuc.md)). `nuc gate` runs the checks of the
 template release, which `nuc` carries, and the `[[check]]` tables of `nuc.toml`: the self-tests of
 the scripts under `.agents/` and `.github/scripts/`, ShellCheck, and Nectar's own checks, bash
-scripts under `scripts/` and `.github/scripts/` that also need the tools their headers name, such
-as cargo and Java. One job of `checks.yml` runs the gate on Linux; `platforms.yml` runs
-`scripts/check-build.sh` and `scripts/check-timed.sh` on macOS and Windows and only reports
+scripts under `scripts/` and `.github/scripts/` that source the same library and also need the
+tools their headers name, such as cargo and Java. The gate starts the timed tests of
+`scripts/check-timed.sh` only after every other check has ended, with nothing beside them. One
+job of `checks.yml` runs the gate on Linux; `platforms.yml` runs `scripts/check-build.sh` and
+`scripts/check-timed.sh` on macOS and Windows and only reports
 ([OPS-nuc-gates-timed-tests-alone](adr/OPS-nuc-gates-timed-tests-alone.md)).
 
 ## Building blocks
