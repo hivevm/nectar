@@ -1145,7 +1145,7 @@ fn the_website_the_print_view_and_the_epub_keep_the_same_image_sizes() {
             "![w{i}](logo.png){{width={value}}}\n\n![h{i}](logo.png){{height={value}}}\n\n"
         ));
     }
-    // Both on one image, the height written first and one size left out.
+    // Both on one image, the height written first; a second height is not read.
     main.push_str("![both](logo.png){height=30mm width=50 height=-1}\n\n");
     let build = project(&[("nectar.toml", ENABLED), ("main.md", &main)]).build(&[
         &HtmlRenderer::default(),
