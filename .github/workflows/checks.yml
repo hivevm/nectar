@@ -13,9 +13,7 @@ name: Checks
 #
 # ShellCheck, which a check of nuc.toml needs, ships preinstalled on the GitHub-hosted runner image.
 # The git hooks hand their work to nuc, and nuc gate runs the checks, so the job installs nuc first
-# from a release, held to the checksum below (NUC-hooks-and-index-run-nuc §4). The Action of
-# hivevm/nuc-tools may be pinned by commit SHA from nuc 0.16.1 on, the one form
-# SEC-actions-pinned-by-sha allows; the job has not moved to it yet.
+# from a release, held to the checksum below (NUC-hooks-and-index-run-nuc §4, Latitude).
 #
 # On a pull request nuc gate gets its range with --ci: the branch it goes into, its base, and its
 # head. The tests-kept, binding ADRs, plain rules, and review binding sensors read it, and the

@@ -38,9 +38,8 @@ runs the checks of the template release, which `nuc` carries, and the `[[check]]
 Nectar's own checks, bash scripts under `scripts/` and `.github/scripts/` that source the same
 library and also need the tools their headers name, such as cargo and Java. The gate starts the
 timed tests of `scripts/check-timed.sh` only after every other check has ended, with nothing beside
-them. One
-job of `checks.yml` runs the gate on Linux; `platforms.yml` runs `scripts/check-build.sh` and
-`scripts/check-timed.sh` on macOS and Windows and only reports
+them. One job of `checks.yml` runs the gate on Linux; `platforms.yml` runs
+`scripts/check-build.sh` and `scripts/check-timed.sh` on macOS and Windows and only reports
 ([OPS-nuc-gates-merges-on-linux](adr/OPS-nuc-gates-merges-on-linux.md)).
 
 ## Building blocks
