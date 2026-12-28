@@ -259,8 +259,8 @@ Its `rules` turn on every `hook/` rule, none of which a project removes. They al
 rule of the list `nuc` carries for the template release, which `nuc gate` runs itself. Its
 `[[check]]` tables declare the checks the list does not carry: ShellCheck on the scripts under
 `.agents/` and `.github/scripts/`, and their self-tests. The Dev Container installs
-`nuc` by its Feature. CI installs the binary of a release against the checksum `checks.yml`
-carries, as the ADR's latitude allows. Outside
+`nuc` by its Feature, and CI by the Action of `hivevm/nuc-tools`, pinned by the commit SHA its
+release tag names, as the ADR's latitude allows. Outside
 the Dev Container, install it from the [releases](https://github.com/hivevm/nuc-tools/releases).
 With one too old, every hook that asks it refuses in a key, such as `[config/toml:old]`. Without
 `nuc`, the hooks guard `main`, as in `[shim/pre-commit:absent-main]`. They pass the rest with a

@@ -13,7 +13,10 @@ name: Checks
 #
 # ShellCheck, which a check of nuc.toml needs, ships preinstalled on the GitHub-hosted runner image.
 # The git hooks hand their work to nuc, and nuc gate runs the checks, so the job installs nuc first
-# from a release, held to the checksum below (NUC-hooks-and-index-run-nuc §4, Latitude).
+# by the Action of hivevm/nuc-tools, which verifies it against the checksums of its release and puts
+# it on the PATH (NUC-hooks-and-index-run-nuc §4). The Action is pinned by the SHA of the commit its
+# release tag names, as SEC-actions-pinned-by-sha asks; Dependabot raises a pull request that moves
+# the pin when nuc-tools tags a newer release.
 #
 # On a pull request nuc gate gets its range with --ci: the branch it goes into, its base, and its
 # head. The tests-kept, binding ADRs, plain rules, and review binding sensors read it, and the
@@ -78,18 +81,10 @@ jobs:
           persist-credentials: false
           submodules: recursive
           fetch-depth: 0
-      - name: Install nuc, which the git hooks hand their work to
-        # The version is at least the 'minimum' of nuc.toml and moves with it.
-        env:
-          NUC_VERSION: 0.16.2
-          NUC_SHA256: 4972496279ad570830ad9b47f99d6c95a224890500e89aa98e049a57ab190b40
-        run: |
-          download="$(mktemp)"
-          curl -fsSL --retry 3 -o "$download" \
-            "https://github.com/hivevm/nuc-tools/releases/download/v${NUC_VERSION}/nuc-x86_64-unknown-linux-musl"
-          echo "$NUC_SHA256  $download" | sha256sum -c -
-          sudo install -m 755 "$download" /usr/local/bin/nuc
-          nuc --version
+      - name: Install nuc, which runs the checks and which the git hooks hand their work to
+        uses: hivevm/nuc-tools@e3c12747b5b2f7e9775787af8679eb63033794ee # v0.16.2
+        with:
+          args: --version
       # rustup ships with the runner image; the toolchain is the latest stable (specification,
       # Constraints), with the WebAssembly target that G-8 is checked against.
       - name: Set up the Rust toolchain
