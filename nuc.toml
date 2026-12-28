@@ -68,10 +68,11 @@ not_gates = [".github/workflows/platforms.yml", ".github/workflows/nectar-releas
 
 # The lanes of a change by its paths (NUC-changes-take-three-lanes §1): a change of routine paths
 # alone gets no review, and one that touches a risky path gets a review of its design note first.
-# Nectar names no risky path of its own yet.
+# Nectar's risky paths are those that build and publish a release: what a release ships cannot be
+# taken back once it is public.
 [lanes]
 routine = [".devcontainer/devcontainer-lock.json"]
-risky = []
+risky = [".github/workflows/nectar-release.yml", "release/", "scripts/release.sh"]
 
 # The checks the list does not carry, which nuc gate runs beside it: the self-tests of the scripts
 # under .agents/ and .github/scripts/, and ShellCheck on those scripts.
