@@ -13,8 +13,9 @@ name: Checks
 #
 # ShellCheck, which a check of nuc.toml needs, ships preinstalled on the GitHub-hosted runner image.
 # The git hooks hand their work to nuc, and nuc gate runs the checks, so the job installs nuc first
-# from a release, held to the checksum below (NUC-hooks-run-nuc §4). The Action of hivevm/nuc-tools
-# installs nothing at a commit SHA, the one form SEC-actions-pinned-by-sha allows.
+# from a release, held to the checksum below (NUC-hooks-and-index-run-nuc §4). The Action of
+# hivevm/nuc-tools may be pinned by commit SHA from nuc 0.16.1 on, the one form
+# SEC-actions-pinned-by-sha allows; the job has not moved to it yet.
 #
 # On a pull request nuc gate gets its range with --ci: the branch it goes into, its base, and its
 # head. The tests-kept, binding ADRs, plain rules, and review binding sensors read it, and the
@@ -55,7 +56,9 @@ permissions:
 # commit there keeps a result of its own, and the event name keeps a scheduled run out of the group
 # of the pushes.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  group: >-
+    ${{ github.workflow }}-${{ github.event_name }}-${{
+    github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -80,8 +83,8 @@ jobs:
       - name: Install nuc, which the git hooks hand their work to
         # The version is at least the 'minimum' of nuc.toml and moves with it.
         env:
-          NUC_VERSION: 0.15.0
-          NUC_SHA256: fbec3862538e5bec63d906715383683f91ee05525f1e30f479fb7688736fdd04
+          NUC_VERSION: 0.16.2
+          NUC_SHA256: 4972496279ad570830ad9b47f99d6c95a224890500e89aa98e049a57ab190b40
         run: |
           download="$(mktemp)"
           curl -fsSL --retry 3 -o "$download" \
@@ -92,7 +95,10 @@ jobs:
       # rustup ships with the runner image; the toolchain is the latest stable (specification,
       # Constraints), with the WebAssembly target that G-8 is checked against.
       - name: Set up the Rust toolchain
-        run: rustup toolchain install stable --profile minimal -c rustfmt,clippy -t wasm32-unknown-unknown && rustup default stable
+        run: |
+          rustup toolchain install stable --profile minimal -c rustfmt,clippy \
+            -t wasm32-unknown-unknown
+          rustup default stable
       # The Q-5 test traces a build with strace on Linux and fails without it. The EPUB holds what a
       # program draws: Graphviz serves the `dot` blocks of the guide.
       - name: Install strace and Graphviz
