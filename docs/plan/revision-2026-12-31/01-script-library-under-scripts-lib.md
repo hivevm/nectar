@@ -47,8 +47,9 @@ The note of the risky lane
 
 Invariants:
 
-- No script changes behaviour. Each sources the same three files with the same content, past the
-  comments, and in the same order: the bash floor first, then `root.sh`.
+- No script changes behaviour. Each sources the same files with the same content, past the
+  comments, and in the same order. The six scripts source the bash floor first, then `root.sh`;
+  the two self-tests source `selftest.sh`, which sources the floor.
 - The root stays the repository's. `enter_root` in `root.sh` and `ROOT` in `selftest.sh` take the
   directory two levels above the library. That holds for `scripts/lib/` as it did for
   `.agents/lib/`, so neither line changes.
@@ -73,14 +74,29 @@ Failure cases, and what catches each:
   a scratch copy that the rule reads the moved file.
 - A comment or a document still names `.agents/lib/`. The second criterion's search finds it.
 - A later take-up of the template writes `.agents/lib/` again. The template ships no library
-  since v0.19.0, and `nuc upgrade` lists a file it would write, so the human sees it.
+  since v0.19.0, so a take-up has nothing to write there. Whether `nuc upgrade` would list such a
+  write is not verified.
 
 Approach: in one commit, `git mv` the three files, then point each `source` line and directive at
-`scripts/lib/`, as `../scripts/lib/` from `.github/scripts/` and `lib/` from `scripts/`. Rewrite
-the headers for Nectar's scripts: usage from `scripts/<name>.sh` and `.github/scripts/<name>.sh`,
-not from `.agents/skills/`. Then update `nuc.toml`, the comments of both workflows and of
-`check-release-workflow.sh`, `README.md`, the layout of `CONTRIBUTING.md`, and
-`docs/ARCHITECTURE.md`. The ticket file goes in the same branch.
+`scripts/lib/`: `../../scripts/lib/` from `.github/scripts/`, as `../../.agents/lib/` is today,
+and `lib/` from `scripts/`. Inside the library:
+
+- the directive of `selftest.sh` becomes `source-path=SCRIPTDIR source=bash.sh`;
+- the header of `root.sh` and its comment on the root no longer name `.agents/lib/` or
+  `.agents/skills/`;
+- the headers of all three give usage from `scripts/<name>.sh` and `.github/scripts/<name>.sh`;
+- the comment of `bash.sh` on the git variables says that the two self-tests under
+  `.github/scripts/` hold the unset, since the scripts of `scripts/` have none;
+- the comment of `selftest.sh` on symlinks names the links the library itself makes, by `ln -s`
+  in its own helper, instead of a pointer under `.claude/skills/`, which no fixture of Nectar's
+  makes. The export of `MSYS` stays.
+
+Then update `nuc.toml`, its files and the comment above its checks; the comments of both
+workflows and of `check-release-workflow.sh`; `README.md`; the layout of `CONTRIBUTING.md`; and
+`docs/ARCHITECTURE.md`. Two sentences there flip rather than take a new path: `ARCHITECTURE.md`
+says the rule `boundary/core` does not read the library, and the comment of `nuc.toml` says Nectar
+keeps it under `.agents/`. Both now say it lives under `scripts/lib/`, where `boundary/core` reads
+it. The ticket file goes in the same branch.
 
 Alternative: keep `.agents/lib/` and name it in a check of Nectar's own that runs the boundary
 grep on it. Not chosen: it writes a second copy of the rule, which `nuc` already carries for
