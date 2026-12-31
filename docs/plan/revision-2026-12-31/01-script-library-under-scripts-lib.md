@@ -49,8 +49,8 @@ lane ([NUC-changes-take-three-lanes §1](../../adr/NUC-changes-take-three-lanes.
       tracked file outside `docs/adr/` names it.
 - [ ] Given a line that calls `gh` added to `scripts/lib/root.sh` on a scratch copy, when
       `nuc check` runs, then `boundary/core` fails on it.
-- [ ] Given the headers of the three files, when a reader opens them, then their usage lines name
-      a script of `scripts/` or `.github/scripts/`, not of `.agents/skills/`.
+- [ ] Given the three files under `scripts/lib/`, when
+      `grep -n -e 'agents/skills' -e 'of the skills' scripts/lib/*.sh` runs, then it finds nothing.
 - [ ] Given the change, when `nuc gate` runs, then it passes, `ShellCheck (Nectar)` and both
       self-tests of `.github/scripts/` included.
 
@@ -61,6 +61,8 @@ lane ([NUC-changes-take-three-lanes §1](../../adr/NUC-changes-take-three-lanes.
   `docs/ARCHITECTURE.md`
 - [NUC-host-is-an-adapter](../../adr/NUC-host-is-an-adapter.md), *Applies to* and clause 5;
   `nuc explain boundary/core`
+- [NUC-checks-run-by-nuc §6](../../adr/NUC-checks-run-by-nuc.md): the bash floor the library
+  carries, which `nuc sense binding-adrs --path scripts/lib/` does not list
 - The convention "A rule changes everywhere it is stated" of `docs/CONVENTIONS.md`
 
 ## Blocked by
