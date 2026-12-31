@@ -40,6 +40,53 @@ The paths that name the library today:
 `.github/workflows/nectar-release.yml` are risky paths of `nuc.toml`, so the change takes the risky
 lane ([NUC-changes-take-three-lanes §1](../../adr/NUC-changes-take-three-lanes.md)).
 
+## Design note
+
+The note of the risky lane
+([NUC-changes-take-three-lanes §3](../../adr/NUC-changes-take-three-lanes.md)).
+
+Invariants:
+
+- No script changes behaviour. Each sources the same three files with the same content, past the
+  comments, and in the same order: the bash floor first, then `root.sh`.
+- The root stays the repository's. `enter_root` in `root.sh` and `ROOT` in `selftest.sh` take the
+  directory two levels above the library. That holds for `scripts/lib/` as it did for
+  `.agents/lib/`, so neither line changes.
+- `scripts/release.sh` packs, sums and checks as before. It names no path of the library besides
+  its two `source` lines. The release workflow and its check name the library in comments only.
+  Their logic, such as the step `brew install bash` before the first script on macOS, reads no
+  path of the library.
+- `ShellCheck (Nectar)` still lints all three files. Its pattern `.agents/lib/*.sh` becomes
+  `scripts/lib/*.sh`.
+- The files keep the mode 100644. `shell/mode` holds `scripts/*.sh` only, not a file deeper
+  below `scripts/`, and no file of the library is run directly.
+
+Failure cases, and what catches each:
+
+- A `source` line or a `shellcheck source=` directive is left at the old path. The script then
+  stops at its first line. The gate runs all eight scripts, and ShellCheck follows each directive
+  with `-x`, so the gate fails. On macOS and Windows, `platforms.yml` runs `check-build.sh` and
+  `check-timed.sh`. `nectar-release.yml` runs `release.sh` only on a tag. Its path is the same as
+  in the gate, which runs `release.sh` without a command.
+- A file of the library holds a code line that names `gh` or `.github/`. `boundary/core` then
+  fails, which is the purpose of the move. Today no code line does. The third criterion shows on
+  a scratch copy that the rule reads the moved file.
+- A comment or a document still names `.agents/lib/`. The second criterion's search finds it.
+- A later take-up of the template writes `.agents/lib/` again. The template ships no library
+  since v0.19.0, and `nuc upgrade` lists a file it would write, so the human sees it.
+
+Approach: in one commit, `git mv` the three files, then point each `source` line and directive at
+`scripts/lib/`, as `../scripts/lib/` from `.github/scripts/` and `lib/` from `scripts/`. Rewrite
+the headers for Nectar's scripts: usage from `scripts/<name>.sh` and `.github/scripts/<name>.sh`,
+not from `.agents/skills/`. Then update `nuc.toml`, the comments of both workflows and of
+`check-release-workflow.sh`, `README.md`, the layout of `CONTRIBUTING.md`, and
+`docs/ARCHITECTURE.md`. The ticket file goes in the same branch.
+
+Alternative: keep `.agents/lib/` and name it in a check of Nectar's own that runs the boundary
+grep on it. Not chosen: it writes a second copy of the rule, which `nuc` already carries for
+`scripts/lib/`. It also leaves Nectar's files in a directory the template writes, so each take-up
+has to judge them again.
+
 ## Acceptance criteria
 
 - [ ] Given the tree after the change, when `git ls-files .agents/lib scripts/lib` runs, then it
