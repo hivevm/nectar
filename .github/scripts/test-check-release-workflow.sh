@@ -14,8 +14,8 @@
 
 set -uo pipefail
 
-# shellcheck source-path=SCRIPTDIR source=../../.agents/lib/selftest.sh
-source "$(dirname "${BASH_SOURCE[0]}")/../../.agents/lib/selftest.sh"
+# shellcheck source-path=SCRIPTDIR source=../../scripts/lib/selftest.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../../scripts/lib/selftest.sh"
 CHECK="$ROOT/.github/scripts/check-release-workflow.sh"
 FILES=(.github/workflows/nectar-release.yml .github/workflows/checks.yml .devcontainer/setup.sh
   scripts/release.sh)

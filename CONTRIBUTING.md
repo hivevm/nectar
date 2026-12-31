@@ -64,6 +64,7 @@ scripts/check-*.sh    # Nectar's own checks, each a [[check]] table of nuc.toml:
                       # builds, tests, and lints; check-epub.sh checks the EPUB; check-timed.sh
                       # runs the timed tests alone
 scripts/release.sh    # builds, packs, and sums the release archives; checks without a command
+scripts/lib/          # the library Nectar's scripts source: the bash floor, the root, self-tests
 release/install-nectar.sh
                       # installs one release, verified against its checksums
 release/about.toml    # cargo-about: the licences Nectar takes the crates under, for the notices of a
@@ -86,7 +87,6 @@ nuc.toml              # the minimum nuc the hooks need, the rules it runs: the h
 .gitignore            # what git leaves out, .scratch/ for session artifacts among it
 .agents/skills/       # the procedures of AGENTS.md as Agent Skills, one directory each,
                       # with their templates (ticket.md)
-.agents/lib/          # the library Nectar's own scripts source, its own since template v0.19.0
 .claude/CLAUDE.md     # pointer for Claude Code to read AGENTS.md
 .claude/skills/       # pointers (one symlink per skill) for Claude Code to read .agents/skills/
 .claude/settings.json # Claude Code permissions: deny reading .env files (see SECURITY.md)
