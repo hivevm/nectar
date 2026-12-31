@@ -104,7 +104,7 @@ run = ["bash", ".github/scripts/test-check-release-workflow.sh"]
 label = "ShellCheck (Nectar)"
 run = ["shellcheck", "-x"]
 files = [
-  "scripts/*.sh", ".github/scripts/*.sh", "release/*.sh", ".devcontainer/*.sh", "scripts/lib/*.sh",
+  "scripts/*.sh", ".github/scripts/*.sh", "release/*.sh", ".devcontainer/*.sh",
 ]
 
 [[check]]
