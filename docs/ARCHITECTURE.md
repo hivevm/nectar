@@ -29,16 +29,15 @@ project's files, images from the web, external programs for diagrams, and the br
 ([ARCH-core-owns-its-ports](adr/ARCH-core-owns-its-ports.md)).
 
 The repository's own checks are split the same way. What GitHub reads and the scripts that call
-it are an adapter, `.github/` with `.github/scripts/`. The git hooks, and the scripts of the skills
-with their library under `.agents/lib/`, need git and bash alone
-([NUC-host-is-an-adapter](adr/NUC-host-is-an-adapter.md)). The hooks hand their work to `nuc` where
-it is installed ([NUC-hooks-and-index-run-nuc](adr/NUC-hooks-and-index-run-nuc.md)). `nuc gate`
-runs the checks of the template release, which `nuc` carries, and the `[[check]]` tables of
-`nuc.toml`: the self-tests of the scripts under `.agents/` and `.github/scripts/`, ShellCheck, and
-Nectar's own checks, bash scripts under `scripts/` and `.github/scripts/` that source the same
-library and also need the tools their headers name, such as cargo and Java. The gate starts the
-timed tests of `scripts/check-timed.sh` only after every other check has ended, with nothing beside
-them. One job of `checks.yml` runs the gate on Linux; `platforms.yml` runs
+it are an adapter, `.github/` with `.github/scripts/`. The git hooks and the skills need git and
+bash alone ([NUC-host-is-an-adapter](adr/NUC-host-is-an-adapter.md)). The hooks hand their work to
+`nuc` where it is installed ([NUC-hooks-and-index-run-nuc](adr/NUC-hooks-and-index-run-nuc.md)).
+`nuc gate` runs the checks of the template release, which `nuc` carries, and the `[[check]]` tables
+of `nuc.toml`: ShellCheck and Nectar's own checks, bash scripts under `scripts/` and
+`.github/scripts/`. They source a library under `.agents/lib/`, which Nectar keeps as its own since
+the template dropped it, and they need the tools their headers name, such as cargo and Java. The
+gate starts the timed tests of `scripts/check-timed.sh` only after every other check has ended,
+with nothing beside them. One job of `checks.yml` runs the gate on Linux; `platforms.yml` runs
 `scripts/check-build.sh` and `scripts/check-timed.sh` on macOS and Windows and only reports
 ([OPS-nuc-gates-merges-on-linux](adr/OPS-nuc-gates-merges-on-linux.md)).
 

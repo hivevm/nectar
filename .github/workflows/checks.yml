@@ -7,9 +7,9 @@ name: Checks
 # workflow runs the gate and runs no check itself, and that the required checks named in
 # CONTRIBUTING.md name this job; nuc.toml names the workflows that are no gate under not_gates. The
 # rule checks/declared holds that this job runs each declared check. nuc gate runs every declared
-# check, the self-tests among them, on every run (NUC-checks-run-by-nuc §2). With --verbose, nuc
-# gate shows all each check and sensor printed, for the reviewer. Each rule's 'nuc explain' text,
-# or each script's header, says what it checks.
+# check on every run (NUC-checks-run-by-nuc §2). With --verbose, nuc gate shows all each check and
+# sensor printed, for the reviewer. Each rule's 'nuc explain' text, or the header of each of
+# Nectar's scripts, says what it checks.
 #
 # ShellCheck, which a check of nuc.toml needs, ships preinstalled on the GitHub-hosted runner image.
 # The git hooks hand their work to nuc, and nuc gate runs the checks, so the job installs nuc first
@@ -23,7 +23,8 @@ name: Checks
 # fixups check fails a pull request into main that carries a fixup commit. The review binding
 # sensor reads the hand-off commit at the head (AGENTS.md, section 5) and reports for the reviewer.
 # A push to main, the weekly run, and a run started by hand name no pull request, and nuc gate
-# reads as it does locally.
+# reads as it does locally. The commands that run on a human's instruction, 'nuc sense
+# repo-settings' and 'nuc setup', do not run here (NUC-checks-run-by-nuc §5).
 #
 # The job sets up Nectar's toolchain before the gate step: Rust with the WebAssembly target, strace,
 # Graphviz, cargo-deny, and cargo-about, and the cache of EPUBCheck, which scripts/check-epub.sh

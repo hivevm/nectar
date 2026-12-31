@@ -1,7 +1,8 @@
 # The nuc the git hooks hand their work to (NUC-hooks-and-index-run-nuc §3): the minimum release,
 # at least the one the shims under .githooks/ come from, and the rules it runs: every hook/ rule of
 # it, none of which a project removes, each rule of the list nuc carries for the template release,
-# and comments/width, which the project turns on (NUC-hooks-and-index-run-nuc, Latitude).
+# and the rules shell/grep-q-pipefail and shell/sed-in-place, which that list leaves off until
+# nuc.toml names them.
 minimum = "0.16.12"
 rules = [
   "boundary/core",
@@ -77,23 +78,11 @@ risky = [
   "scripts/release.sh",
 ]
 
-# The checks the list does not carry, which nuc gate runs beside it: the self-tests of the scripts
-# under .agents/ and .github/scripts/, and ShellCheck on those scripts.
-
-[[check]]
-label = "Repository settings sensor self-test (adapter)"
-run = ["bash", ".github/scripts/test-sensor-repo-settings.sh"]
-
-[[check]]
-label = "ShellCheck"
-run = [
-  "shellcheck", "-x",
-  ".agents/lib/bash.sh", ".agents/lib/root.sh", ".agents/lib/selftest.sh",
-  ".github/scripts/sensor-repo-settings.sh", ".github/scripts/test-sensor-repo-settings.sh",
-]
-
-# Nectar's own checks (OPS-nuc-gates-merges-on-linux and the ADRs each script's header
-# names). Each is bash, run without a shell between, and ShellCheck covers them all.
+# The checks the list does not carry go in [[check]] tables, which nuc gate runs beside it. The
+# template declares none, since nuc carries each of its former scripts as a command. Nectar's own
+# checks (OPS-nuc-gates-merges-on-linux and the ADRs each script's header names) follow. Each is
+# bash, run without a shell between, and ShellCheck covers them all, with the library under
+# .agents/lib/ that they source, which Nectar keeps as its own since template release v0.19.0.
 
 [[check]]
 label = "Action references"
@@ -115,8 +104,7 @@ run = ["bash", ".github/scripts/test-check-release-workflow.sh"]
 label = "ShellCheck (Nectar)"
 run = ["shellcheck", "-x"]
 files = [
-  "scripts/*.sh", ".github/scripts/*.sh", "release/*.sh", ".devcontainer/*.sh",
-  ":(exclude).github/scripts/*sensor-repo-settings.sh",
+  "scripts/*.sh", ".github/scripts/*.sh", "release/*.sh", ".devcontainer/*.sh", ".agents/lib/*.sh",
 ]
 
 [[check]]
