@@ -62,7 +62,8 @@ lane ([NUC-changes-take-three-lanes §1](../../adr/NUC-changes-take-three-lanes.
 - [NUC-host-is-an-adapter](../../adr/NUC-host-is-an-adapter.md), *Applies to* and clause 5;
   `nuc explain boundary/core`
 - [NUC-checks-run-by-nuc §6](../../adr/NUC-checks-run-by-nuc.md): the bash floor the library
-  carries, which `nuc sense binding-adrs --path scripts/lib/` does not list
+  carries, which `nuc sense binding-adrs --path scripts/lib/` lists only among the ADRs whose
+  *Applies to* is prose
 - The convention "A rule changes everywhere it is stated" of `docs/CONVENTIONS.md`
 
 ## Blocked by
