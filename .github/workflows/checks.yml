@@ -7,9 +7,9 @@ name: Checks
 # workflow runs the gate and runs no check itself, and that the required checks named in
 # CONTRIBUTING.md name this job; nuc.toml names the workflows that are no gate under not_gates. The
 # rule checks/declared holds that this job runs each declared check. nuc gate runs every declared
-# check, the self-tests among them, on every run (NUC-checks-run-by-nuc §2). With --verbose, nuc
-# gate shows all each check and sensor printed, for the reviewer. Each rule's 'nuc explain' text,
-# or each script's header, says what it checks.
+# check on every run (NUC-checks-run-by-nuc §2). With --verbose, nuc gate shows all each check and
+# sensor printed, for the reviewer. Each rule's 'nuc explain' text, or the header of each of
+# Nectar's scripts, says what it checks.
 #
 # ShellCheck, which a check of nuc.toml needs, ships preinstalled on the GitHub-hosted runner image.
 # The git hooks hand their work to nuc, and nuc gate runs the checks, so the job installs nuc first
@@ -23,7 +23,8 @@ name: Checks
 # fixups check fails a pull request into main that carries a fixup commit. The review binding
 # sensor reads the hand-off commit at the head (AGENTS.md, section 5) and reports for the reviewer.
 # A push to main, the weekly run, and a run started by hand name no pull request, and nuc gate
-# reads as it does locally.
+# reads as it does locally. The commands that run on a human's instruction, 'nuc sense
+# repo-settings' and 'nuc setup', do not run here (NUC-checks-run-by-nuc §5).
 #
 # The job sets up Nectar's toolchain before the gate step: Rust with the WebAssembly target, strace,
 # Graphviz, cargo-deny, and cargo-about, and the cache of EPUBCheck, which scripts/check-epub.sh
@@ -82,7 +83,7 @@ jobs:
           submodules: recursive
           fetch-depth: 0
       - name: Install nuc, which runs the checks and which the git hooks hand their work to
-        uses: hivevm/nuc-tools@e3c12747b5b2f7e9775787af8679eb63033794ee # v0.16.2
+        uses: hivevm/nuc-tools@d38cf509ba44d7663d5254f62e9c867022a15cc0 # v0.16.12
         with:
           args: --version
       # rustup ships with the runner image; the toolchain is the latest stable (specification,
