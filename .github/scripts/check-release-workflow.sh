@@ -8,7 +8,7 @@
 # The gate, the release and the Dev Container install one version of cargo-about, and the release
 # has an archive for each target scripts/release.sh writes the notices of. The build job installs a
 # current bash before it runs a script, since a macOS runner ships bash 3.2, below the floor of
-# .agents/lib/bash.sh.
+# scripts/lib/bash.sh.
 #
 # Verifies: OPS-release-archives-attested, OPS-crate-notices-by-cargo-about
 #
@@ -17,11 +17,11 @@
 
 set -uo pipefail
 
-# shellcheck source-path=SCRIPTDIR source=../../.agents/lib/bash.sh
-source "$(dirname "${BASH_SOURCE[0]}")/../../.agents/lib/bash.sh"
+# shellcheck source-path=SCRIPTDIR source=../../scripts/lib/bash.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../../scripts/lib/bash.sh"
 
-# shellcheck source-path=SCRIPTDIR source=../../.agents/lib/root.sh
-source "$(dirname "${BASH_SOURCE[0]}")/../../.agents/lib/root.sh"
+# shellcheck source-path=SCRIPTDIR source=../../scripts/lib/root.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../../scripts/lib/root.sh"
 usage=".github/scripts/check-release-workflow.sh [--root <dir>]"
 enter_root "${BASH_SOURCE[0]}" "$usage" "$@"
 rest_args "${BASH_SOURCE[0]}" "$usage" 0 "${ARGS[@]}"

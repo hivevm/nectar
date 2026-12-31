@@ -53,11 +53,11 @@ TARGETS=(x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu x86_64-apple-darwin
 # hayagriva changes it, read which works and licences it names before this sum follows.
 STYLES_NOTICE_SHA256=c55d71b6d0b06bd6df5c0be804707430b8317550a6ec8ad8b140f2a0d0d798bc
 
-# shellcheck source-path=SCRIPTDIR source=../.agents/lib/bash.sh
-source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/bash.sh"
+# shellcheck source-path=SCRIPTDIR source=lib/bash.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib/bash.sh"
 
-# shellcheck source-path=SCRIPTDIR source=../.agents/lib/root.sh
-source "$(dirname "${BASH_SOURCE[0]}")/../.agents/lib/root.sh"
+# shellcheck source-path=SCRIPTDIR source=lib/root.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib/root.sh"
 usage="scripts/release.sh [--root <dir>] [notices | package <target> | sums <directory>]"
 enter_root "${BASH_SOURCE[0]}" "$usage" "$@"
 set -- "${ARGS[@]}"

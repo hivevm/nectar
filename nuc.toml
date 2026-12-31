@@ -82,7 +82,7 @@ risky = [
 # template declares none, since nuc carries each of its former scripts as a command. Nectar's own
 # checks (OPS-nuc-gates-merges-on-linux and the ADRs each script's header names) follow. Each is
 # bash, run without a shell between, and ShellCheck covers them all, with the library under
-# .agents/lib/ that they source, which Nectar keeps as its own since template release v0.19.0.
+# scripts/lib/ that they source, which the rule boundary/core reads.
 
 [[check]]
 label = "Action references"
@@ -104,7 +104,7 @@ run = ["bash", ".github/scripts/test-check-release-workflow.sh"]
 label = "ShellCheck (Nectar)"
 run = ["shellcheck", "-x"]
 files = [
-  "scripts/*.sh", ".github/scripts/*.sh", "release/*.sh", ".devcontainer/*.sh", ".agents/lib/*.sh",
+  "scripts/*.sh", ".github/scripts/*.sh", "release/*.sh", ".devcontainer/*.sh", "scripts/lib/*.sh",
 ]
 
 [[check]]
