@@ -3,8 +3,9 @@
 Observed by the review of ticket 01 of revision-2026-12-31, after the library moved to
 `scripts/lib/`:
 
-- `scripts/lib/selftest.sh` defines `path_without`, `table_case`, `table_holds`, and `table_row`.
-  No file outside `scripts/lib/` calls them; `git grep` finds no caller.
+- `scripts/lib/selftest.sh` defines `path_without`, `table_case`, `table_holds`, `table_row`,
+  `table_hyphens`, `table_datum`, and `output_holds`. No file outside `scripts/lib/` calls them;
+  `git grep -w` finds no caller. Nectar's self-tests call only `fixture`, `check`, and `summary`.
 - The export of `MSYS=winsymlinks:nativestrict` in `selftest.sh` guards the links of
   `path_without` only, which no self-test runs.
 - The header of `scripts/lib/bash.sh` says `BASH_GUARD_VERSION` stands in for the version found,
@@ -14,4 +15,4 @@ Observed by the review of ticket 01 of revision-2026-12-31, after the library mo
   from `.github/scripts/` the library is not beside the script.
 
 Where: `scripts/lib/selftest.sh`, `scripts/lib/bash.sh`, `scripts/lib/root.sh`. The helpers came
-with the template, whose skills' self-tests used them.
+with the template.
