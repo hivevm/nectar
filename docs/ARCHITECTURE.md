@@ -37,9 +37,10 @@ The hooks hand their work to `nuc` where it is installed
 of `nuc.toml`: ShellCheck and Nectar's own checks, bash scripts under `scripts/` and
 `.github/scripts/`. They source a library under `.agents/lib/`, which Nectar keeps as its own since
 the template dropped it, and which the rule `boundary/core` does not read. The library stops a
-script below bash 4.4, so every workflow installs a current bash on macOS before it runs one. The
-scripts need the tools their headers name, such as cargo and Java. The gate starts the timed tests
-of `scripts/check-timed.sh` only after every other check has ended, with nothing beside them. One
+script below bash 4.4, so `platforms.yml` and `nectar-release.yml` install a current bash on their
+macOS runners before they run one. The scripts need the tools their headers name, such as cargo
+and Java. The gate starts the timed tests of `scripts/check-timed.sh` only after every other check
+has ended, with nothing beside them. One
 job of `checks.yml` runs the gate on Linux; `platforms.yml` runs `scripts/check-build.sh` and
 `scripts/check-timed.sh` on macOS and Windows and only reports
 ([OPS-nuc-gates-merges-on-linux](adr/OPS-nuc-gates-merges-on-linux.md)).
