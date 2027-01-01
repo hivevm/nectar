@@ -1,4 +1,4 @@
-# DEV-one-session-starts-fresh-ones: One coding agent works in one session with the maintainer, which starts fresh sessions for tickets and reviews; the maintainer reviews every change, nothing runs unattended
+# DEV-one-session-starts-fresh-ones: One coding agent works with the maintainer from one session that starts fresh sessions for tickets and reviews; the maintainer reviews every change, nothing runs unattended
 
 - **Status:** 🟡 proposed
 - **Date:** 2027-01-01
@@ -25,9 +25,9 @@ The work has outgrown that wording, not its intent:
   it. The `review`, `design-revision` and `normalize` skills run in such fresh sessions, which the
   maintainer's session starts as subagents.
 - The tickets under `docs/plan/` are claimed by their branch and worked in a worktree of their own
-  by the `work-tickets` skill, as `CONTRIBUTING.md` describes. The tickets of 2026-12-31 (#87,
-  #90, #91) were each worked that way, in a worktree of their own under `.scratch/worktrees/`, and
-  their reviews ran as fresh sessions started by the maintainer's session.
+  by the `work-tickets` skill. The tickets of 2026-12-31 (#87, #90, #91) were each worked that
+  way, in a worktree of their own under `.scratch/worktrees/`, and their reviews ran as fresh
+  sessions started by the maintainer's session.
 - Each of these sessions is started by the session the maintainer works with, and each ends in a
   hand-off the maintainer reads. None ran unattended.
 
@@ -35,14 +35,20 @@ So the practice kept every guarantee of the old ADR: one maintainer reads every 
 runs without the human, and the parts kept with the human stay with the human. It broke only the
 letter of "one session, no worktrees". This ADR states the harness as it is worked.
 
+The harness stays the catalogue's *One agent, the human reviews every change*, which fits a
+one-person project that grows the harness when the work does. It takes *Parallel tickets under a
+cap* only attended and per dispatch. The catalogue's *Does not fit* stays avoided: no work runs
+unattended, and the implementer never reviews its own change.
+
 ## Decision
 
-We will have one coding agent work from one session with the maintainer, and let that session
-start fresh sessions for tickets and reviews.
+We will have one coding agent work every change from the maintainer's session, and let that
+session start fresh sessions for tickets and reviews.
 
-- **The agent.** The agent is Claude Code with Claude Opus 5.5. The maintainer is Markus Brigl.
+- **The agent and the maintainer.** The agent is Claude Code with Claude Opus 5.5. The maintainer
+  is Markus Brigl.
 - **The maintainer's session.** The maintainer works with one session at a time. Only that session
-  may start other sessions.
+  starts other sessions.
 - **Fresh sessions.** The maintainer's session may start a fresh session of the same agent and
   model, through the agent's own subagent mechanism, for each of these:
   - a review, a design revision, or a leg of a normalization, as its skill says;
@@ -61,7 +67,7 @@ start fresh sessions for tickets and reviews.
 - **Unattended work.** No agent work may run unattended. A fresh session reports to the session
   that started it. The maintainer reads its result before anything of it leaves the machine or
   lands.
-- **Non-interactive start:** none is granted. A fresh session is no non-interactive start: the
+- **Non-interactive start.** None is granted. A fresh session counts as no such start, since the
   maintainer's session starts it and waits for its result. `claude -p` is the command once a later
   ADR allows unattended work.
 
