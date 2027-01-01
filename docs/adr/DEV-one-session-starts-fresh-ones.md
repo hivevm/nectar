@@ -134,6 +134,6 @@ None.
 - how many tickets are open;
 - that no session runs unattended.
 
-What the harness relies on
-mechanically is already checked: the git hooks under `.githooks/`, which hold in every worktree,
-and the required checks listed under *Repository settings* in `CONTRIBUTING.md`.
+What the harness relies on mechanically is already checked: the git hooks under `.githooks/`,
+which hold in every worktree, and the required checks listed under *Repository settings* in
+`CONTRIBUTING.md`.

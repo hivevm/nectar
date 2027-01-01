@@ -168,9 +168,9 @@ None.
   workflow on macOS and Windows would repeat each command, and the steps would drift between the
   two.
 - **`scripts/check-timed.sh` waits by `ps`** — the script polls `ps` until the gate runs no other
-  check, and the table of the timed tests stands last in `nuc.toml`. Chosen while `nuc gate` knew no
-  wait, up to nuc 0.13.0. It did not stand: from nuc 0.14.0 on, `alone = true` makes
-  the gate wait, on every system, and the script needs no wait of its own.
+  check, and the table of the timed tests stands last in `nuc.toml`. Chosen in the first two forms
+  of this decision, because `nuc gate` up to 0.13.0 knew no wait. It did not stand: from nuc 0.14.0
+  on, `alone = true` makes the gate wait, on every system, and the script needs no wait of its own.
 - **Both the key and the wait by `ps`** — the script keeps its wait for a gate without the key.
   Not chosen: `minimum` in `nuc.toml` is above 0.14.0, so no `nuc` without the key runs the gate,
   and two waits are two places to keep.
