@@ -50,7 +50,10 @@ Failure cases, and what catches each:
   `scripts/lib/`, the Rust tests under `crates/` and the workflows included. The pin of the
   criteria, 11 and 30 cases, shows the self-tests unchanged.
 - The `MSYS` export goes while a fixture still makes a link. Then Git Bash copies instead of
-  linking. Only `path_without` ran `ln -s`, and it goes too. The self-tests make no link.
+  linking. A search catches it: no `ln` stands in the self-tests or in the checks they run, and
+  only `path_without` ran `ln -s`. No CI job runs the self-tests on Windows, so no check would.
+  The `MSYS` setting that `CONTRIBUTING.md` names for links under `.claude/skills/` is another
+  matter and stays.
 - `BASH_GUARD_VERSION` goes. A caller that set it to test the floor below 4.4 would lose that
   seam. No file sets it, and no test covers the floor below 4.4 today.
 - A header keeps a false claim in other words. The greps of the criteria look for the old
@@ -61,16 +64,18 @@ Approach: in one commit,
 - `selftest.sh` loses the seven helpers, with their comments and the `TABLE` and `TABLE_REST`
   they read. It loses the export of `MSYS` and the sentence on `ln -s` above it. Its header drops
   "the reader of the fixture tables";
-- `bash.sh` reads the version from `BASH_VERSINFO` alone, and its header drops the sentence on
+- `bash.sh` compares `BASH_VERSINFO[0]` and `BASH_VERSINFO[1]` directly and keeps the version
+  string only for its message, which stays byte for byte. Its header drops the sentence on
   `BASH_GUARD_VERSION`. Nothing calls the override, and the simplest floor has none
   ([`AGENTS.md` §1](../../../AGENTS.md#1-principles), Simplicity);
 - `root.sh` says it is sourced after `scripts/lib/bash.sh`, as the last library, since
   `enter_root` changes the directory and a script finds a library by a path relative to its own.
 
 Alternative: keep `BASH_GUARD_VERSION` and change only its comment, so that a future test can
-drive the floor below 4.4 without an old bash. Not chosen: no such test exists or is planned, and
-a seam without a caller is what this ticket removes. A test that needs it later adds it with the
-test.
+drive the floor below 4.4 without an old bash. It also lets a person see the floor's message by
+hand, as `BASH_GUARD_VERSION=3.2 bash scripts/check-epub.sh`. Not chosen: no such test exists or
+is planned, and a seam without a caller is what this ticket removes. A test that needs it later
+adds it with the test.
 
 ## Acceptance criteria
 
