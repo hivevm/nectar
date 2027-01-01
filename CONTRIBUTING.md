@@ -188,10 +188,11 @@ skill without its pointer. What enforces a rule is what every agent hits
 ([NUC-main-only-via-pr §7](docs/adr/NUC-main-only-via-pr.md)): the git hooks under
 [`.githooks/`](.githooks/), the checks, and the repository settings below.
 
-Agents work tickets in parallel without any one vendor's mechanism: a dispatching session claims
-each ticket by its branch in a git worktree of its own and starts a fresh session there, with the
-non-interactive command of whichever agent the project's harness ADR names, and the session works
-the ticket through the `work-tickets` skill.
+Agents work tickets as the harness ADR,
+[DEV-one-session-starts-fresh-ones](docs/adr/DEV-one-session-starts-fresh-ones.md), grants: the
+maintainer's session claims a ticket by its branch and isolates it in a git worktree of its own.
+It starts a fresh session there through the agent's own subagent mechanism, and that session works
+the ticket through the `work-tickets` skill. How many tickets may be open at once the ADR decides.
 
 ### Measuring a session
 
