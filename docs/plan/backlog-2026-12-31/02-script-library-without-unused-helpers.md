@@ -26,6 +26,52 @@ choice, named in the hand-off: the floor's behaviour without the variable stays 
 From the backlog entry `docs/backlog/unused-helpers-of-the-script-library.md`, which the commit
 that creates this ticket deletes.
 
+## Design note
+
+The note of the risky lane
+([NUC-changes-take-three-lanes §3](../../adr/NUC-changes-take-three-lanes.md)).
+
+Invariants:
+
+- Every script behaves as before. The six scripts that source `bash.sh` and `root.sh` call none
+  of the seven helpers, and `root.sh` loses no code. What stays of `selftest.sh` keeps its order:
+  the floor, `ROOT`, the export of `core.autocrlf`, `work` with its trap, the counters, `fixture`,
+  `check`, and `summary`.
+- The two self-tests pass the same cases, 11 and 30. They use only `fixture`, `check`, `summary`,
+  `work`, the counters, and `ROOT`.
+- The floor stops a bash below 4.4 with the same message, and passes 4.4 and later, as before.
+- The library keeps what `boundary/core` and `ShellCheck (Nectar)` hold: no code line names `gh`
+  or `.github/`, and ShellCheck finds nothing.
+
+Failure cases, and what catches each:
+
+- A helper goes that a caller still uses. A self-test then fails with "command not found", or
+  ShellCheck reports an undefined function. A search of the whole tree found no caller outside
+  `scripts/lib/`, the Rust tests under `crates/` and the workflows included. The pin of the
+  criteria, 11 and 30 cases, shows the self-tests unchanged.
+- The `MSYS` export goes while a fixture still makes a link. Then Git Bash copies instead of
+  linking. Only `path_without` ran `ln -s`, and it goes too. The self-tests make no link.
+- `BASH_GUARD_VERSION` goes. A caller that set it to test the floor below 4.4 would lose that
+  seam. No file sets it, and no test covers the floor below 4.4 today.
+- A header keeps a false claim in other words. The greps of the criteria look for the old
+  phrases only, so the review reads the three headers whole.
+
+Approach: in one commit,
+
+- `selftest.sh` loses the seven helpers, with their comments and the `TABLE` and `TABLE_REST`
+  they read. It loses the export of `MSYS` and the sentence on `ln -s` above it. Its header drops
+  "the reader of the fixture tables";
+- `bash.sh` reads the version from `BASH_VERSINFO` alone, and its header drops the sentence on
+  `BASH_GUARD_VERSION`. Nothing calls the override, and the simplest floor has none
+  ([`AGENTS.md` §1](../../../AGENTS.md#1-principles), Simplicity);
+- `root.sh` says it is sourced after `scripts/lib/bash.sh`, as the last library, since
+  `enter_root` changes the directory and a script finds a library by a path relative to its own.
+
+Alternative: keep `BASH_GUARD_VERSION` and change only its comment, so that a future test can
+drive the floor below 4.4 without an old bash. Not chosen: no such test exists or is planned, and
+a seam without a caller is what this ticket removes. A test that needs it later adds it with the
+test.
+
 ## Acceptance criteria
 
 - [ ] Given the tree after the change, when `git grep -nw <name> -- scripts/lib/` runs for each
