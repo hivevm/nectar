@@ -1,7 +1,7 @@
 # shellcheck shell=bash
 # The root a script reads and the arguments it refuses, the same way in every script that can run
-# on a repository other than its own. Sourced after scripts/lib/bash.sh and the other libraries,
-# since enter_root changes the directory and a library is found beside the script.
+# on a repository other than its own. Sourced after scripts/lib/bash.sh, as the last library,
+# since enter_root changes the directory and a script finds a library by a path relative to its own.
 #
 # Usage, from scripts/<name>.sh (from .github/scripts/<name>.sh, the path is ../../scripts/lib/):
 #     # shellcheck source-path=SCRIPTDIR source=lib/root.sh
