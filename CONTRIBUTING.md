@@ -190,10 +190,9 @@ skill without its pointer. What enforces a rule is what every agent hits
 
 Agents work tickets as the harness ADR,
 [DEV-one-session-starts-fresh-ones](docs/adr/DEV-one-session-starts-fresh-ones.md), grants: the
-maintainer's session claims a ticket by its branch in a git worktree of its own and starts a fresh
-session there through the agent's subagent mechanism, and that session works the ticket through
-the `work-tickets` skill. How many tickets may be open at once, and which other starts are granted,
-the ADR decides.
+maintainer's session claims a ticket by its branch and isolates it in a git worktree of its own.
+It starts a fresh session there through the agent's own subagent mechanism, and that session works
+the ticket through the `work-tickets` skill. How many tickets may be open at once the ADR decides.
 
 ### Measuring a session
 
