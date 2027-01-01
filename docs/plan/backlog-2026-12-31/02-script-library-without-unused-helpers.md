@@ -56,5 +56,4 @@ that creates this ticket deletes.
 
 ## Mode
 
-with the human: `scripts/lib/` is a risky path once ticket 01 has landed, and the human reads the
-design note first.
+with the human: `scripts/lib/` is a risky path, and the human reads the design note first.
