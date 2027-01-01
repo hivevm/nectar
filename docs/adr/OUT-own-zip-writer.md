@@ -42,6 +42,10 @@ We will pack the EPUB container with a ZIP writer of our own in `nectar-html`, o
 
 **Out of scope:** reading ZIP archives; any use of the writer beyond the EPUB container.
 
+## Latitude
+
+None.
+
 ## Alternatives considered
 
 - **The `zip` crate, 9.4.2** — the established library, under MIT. Not chosen: its manifest makes

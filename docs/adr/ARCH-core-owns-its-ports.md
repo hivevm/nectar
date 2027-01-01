@@ -14,7 +14,10 @@ the host, with the code engines not every host can offer behind a port too, chos
 adapters `nectar-native` (a directory on disk, threads), `nectar-fetch` (images over HTTP) and
 `nectar-process` (programs named in `nectar.toml`) fill them on a machine, and the shells
 `nectar` and `nectar-server` compose them. A WebAssembly host is to fill the same ports with its
-own adapters (G-8).
+own adapters (G-8). No WebAssembly shell exists yet: `nectar-wasm-link` is a module with no
+product, which links the core, the renderers and the portable code engines for
+`wasm32-unknown-unknown`. The structural test reads it and `nectar-rough` beside the crates this
+decision names, as Q-1 lists them.
 
 Three parts of the split are less obvious than the ports themselves:
 
@@ -64,6 +67,10 @@ pointing toward the core.
 **Out of scope:** the shape inside a crate, such as how the passes compose; the API of the
 WebAssembly shell; which adapters a WebAssembly host offers for Graphviz and PlantUML; which
 technology crates the bans of `deny.toml` repeat.
+
+## Latitude
+
+None.
 
 ## Alternatives considered
 
@@ -119,6 +126,6 @@ technology crates the bans of `deny.toml` repeat.
 manifests, dev-dependencies included, and the sources of the crates named above. It fails on a
 dependency on an adapter crate or a technology crate, and on a use of `std::env`, `std::fs`,
 `std::net`, `std::process` or `std::thread` outside their tests. The bans of `deny.toml`
-([OPS-nuc-gates-linux-platforms-report §2](OPS-nuc-gates-linux-platforms-report.md)) refuse the
+([OPS-nuc-gates-merges-on-linux §2](OPS-nuc-gates-merges-on-linux.md)) refuse the
 technology crates they list for the same crates. That a port is no wider than its callers need is
 review.

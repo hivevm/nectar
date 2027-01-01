@@ -24,6 +24,10 @@ a `Dockerfile` or Compose, and give the work no access to any container engine.
 **Out of scope:** which packages the setup script installs; the Dev Container Feature that
 installs `nectar` for other projects, which the specification names and `hivevm/features` ships.
 
+## Latitude
+
+None.
+
 ## Alternatives considered
 
 - **A `Dockerfile`** — everything in one place, but one more file to maintain for what the image,

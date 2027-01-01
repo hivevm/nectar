@@ -8,7 +8,7 @@
 ## Context
 
 The specification makes EPUB a full third output. G-13 asks for it, and G-4, G-9 and Q-2 extend to
-it. The Non-Goals no longer rule it out. This ADR rests on that part of the specification.
+it. The Non-Goals do not rule it out. This ADR rests on that part of the specification.
 
 The forces, against what the code and EPUB 3.3 say:
 
@@ -90,6 +90,10 @@ on the block writer of the website.
 - EPUB from `nectar build <file>`, which needs a change to G-10 and to
   [API-single-file-build](API-single-file-build.md).
 
+## Latitude
+
+None.
+
 ## Alternatives considered
 
 - **A crate `nectar-epub`, as `nectar-pdf` is one** — one crate per format. Not chosen:
@@ -138,8 +142,8 @@ on the block writer of the website.
 
 - Positive: one writer serves all HTML outputs, so content means the same in them (Q-2). The
   renderer stays portable, since it is one more module of a crate that already runs in WebAssembly
-  (Q-1, G-8). Projects without the table build byte-identically to today (Q-3). EPUBCheck gives
-  an external verdict on conformance.
+  (Q-1, G-8). Projects without the table build byte-identically to how they built before the
+  renderer (Q-3). EPUBCheck gives an external verdict on conformance.
 - Negative / trade-offs: `nectar-html` grows by a third renderer. The block writer carries a mode
   for well-formed XML beside its HTML. Without `SOURCE_DATE_EPOCH`, `dcterms:modified` is not a
   real date. A project that enables the output pays for it in each rebuild under `nectar serve`, and

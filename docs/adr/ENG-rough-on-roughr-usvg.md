@@ -60,6 +60,10 @@ database that holds only the fonts `nectar-pdf` bundles, handed in by the shell,
 does not need because it writes SVG and PNG comes from OUT-png-via-resvg; raster images inside the
 SVG.
 
+## Latitude
+
+None.
+
 ## Alternatives considered
 
 - **Match the paths usvg draws for a `<use>` to the referenced shapes in order.** Not chosen:

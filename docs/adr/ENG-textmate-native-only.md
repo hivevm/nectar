@@ -46,6 +46,10 @@ PlantUML.
 shikijs grammars that `giallo` bundles; the API of the WebAssembly shell; a later
 highlighter that builds for `wasm32-unknown-unknown`, which a superseding ADR takes up.
 
+## Latitude
+
+None.
+
 ## Alternatives considered
 
 - **Build `giallo`'s C code for WebAssembly** — a clang with the `wasm32` target and a C library
@@ -53,9 +57,9 @@ highlighter that builds for `wasm32-unknown-unknown`, which a superseding ADR ta
   engine, and whether `onig_sys` builds against such a shim was not verified.
 - **Replace `giallo` with a highlighter in pure Rust** — such as `syntect` with its `fancy-regex`
   backend. Not chosen now: the bundled grammars are TextMate JSON from shikijs, which `syntect`
-  reads only after conversion, and `fancy-regex` does not match Oniguruma in every grammar; it
-  would also end the one licence exception of the specification. The strongest alternative should
-  a WebAssembly host need the same colours as the command line.
+  reads only after conversion, and `fancy-regex` does not match Oniguruma in every grammar; it would
+  also end the licence exception the specification names for `giallo`. The strongest alternative
+  should a WebAssembly host need the same colours as the command line.
 - **Target `wasm32-wasip1` instead** — a C library exists there. Not chosen: the specification
   fixes `wasm32-unknown-unknown`, for the browser.
 

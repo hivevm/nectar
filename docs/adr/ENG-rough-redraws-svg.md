@@ -66,6 +66,10 @@ style for the graphics of other engines, such as railroad, without passing their
 engine does not draw; styles for the shapes of markers; raster images inside the SVG; the
 technology the engine draws and parses with, which a separate ADR decides.
 
+## Latitude
+
+None.
+
 ## Alternatives considered
 
 - **A switch `--sketch` on `nectar render` for every graphic, with a pass-through language

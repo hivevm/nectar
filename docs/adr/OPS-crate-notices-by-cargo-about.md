@@ -11,11 +11,11 @@ A release archive holds the binary, `LICENSE` and a `NOTICE`
 ([OPS-release-archives-attested](OPS-release-archives-attested.md)). The `NOTICE` names the works
 the crates of this repository bundle themselves, with their licence texts. The binary also compiles
 in about 360 crates of others. MIT, BSD, ISC and Apache-2.0 ask for their copyright and licence
-notice in a binary distribution. The archive carries none of these.
+notice in a binary distribution. Before this decision, the archive carried none of these.
 
 The specification asks that every dependency carries a licence compatible with BSD-3-Clause.
 `cargo deny` checks that
-([OPS-nuc-gates-linux-platforms-report §2](OPS-nuc-gates-linux-platforms-report.md)). It writes no
+([OPS-nuc-gates-merges-on-linux §2](OPS-nuc-gates-merges-on-linux.md)). It writes no
 notices.
 
 A trial on 2026-12-19 with cargo-about 0.9.3 and the `Cargo.lock` of that day showed these facts:

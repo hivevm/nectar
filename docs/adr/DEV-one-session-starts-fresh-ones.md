@@ -4,7 +4,6 @@
 - **Date:** 2027-01-01
 - **Deciders:** Markus Brigl
 - **Applies to:** every change, every agent session and every worktree it starts, the specification, the ADR record, and the release workflows under `.github/workflows/`
-- **Supersedes:** [DEV-one-agent-human-reviews](DEV-one-agent-human-reviews.md)
 - **Role:** harness
 
 ## Context
@@ -16,8 +15,8 @@ agents work, how much agent work may be open at once, and which parts are kept w
 [NUC-large-work-is-planned §10](NUC-large-work-is-planned.md),
 [NUC-base-is-fixed §3](NUC-base-is-fixed.md)).
 
-DEV-one-agent-human-reviews allowed one session at a time, no parallel sessions and no worktrees.
-The work has outgrown that wording, not its intent:
+The first form of this decision allowed one session at a time, no parallel sessions and no
+worktrees. The work outgrew that wording, not its intent:
 
 - [`AGENTS.md` §4](../../AGENTS.md#4-working-style) and
   [§5](../../AGENTS.md#5-quality-bar--definition-of-done) ask that alignment, implementation and
@@ -31,7 +30,7 @@ The work has outgrown that wording, not its intent:
 - Each of these sessions is started by the session the maintainer works with, and each ends in a
   hand-off the maintainer reads. None ran unattended.
 
-So the practice kept every guarantee of the old ADR: one maintainer reads every change, nothing
+So the practice kept every guarantee of that first form: one maintainer reads every change, nothing
 runs without the human, and the parts kept with the human stay with the human. It broke only the
 letter of "one session, no worktrees". This ADR states the harness as it is worked.
 
@@ -90,10 +89,13 @@ None.
 
 ## Alternatives considered
 
-- **One session at a time, no parallel sessions, no worktrees** — DEV-one-agent-human-reviews, the
-  decision this ADR supersedes. It kept the harness without any dispatch at all. It left no room
-  for the fresh-context review and the per-ticket worktrees that `AGENTS.md` and the skills ask
-  for, so the work broke its letter while keeping its intent.
+- **One session at a time, no parallel sessions, no worktrees** — the first form of this
+  decision, accepted on 2026-10-25: one coding agent implements every change in a session with
+  the maintainer, with no claim, cap or dispatch machinery. The review skill was a second sensor
+  before the maintainer's review, which the maintainer could run without a decision, and parallel
+  tickets were refused because the work fitted one session. It did not stand: it left no room for
+  the fresh-context review and the per-ticket worktrees that `AGENTS.md` and the skills ask for,
+  so the work broke its letter while keeping its intent.
 - **Implementer and reviewer apart** — a second agent or model reviewing in a fresh context before
   the maintainer reads the change. Not chosen as a rule: with every change read by the maintainer,
   a different reviewer adds a step without adding a guarantee. The fresh session of the same agent
