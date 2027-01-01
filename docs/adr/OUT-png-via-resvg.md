@@ -8,8 +8,7 @@
 ## Context
 
 [API-render-runs-one-engine](API-render-runs-one-engine.md) lets `nectar render` write a graphic as
-`svg` or `png`. Every code engine returns its graphic as SVG, so a PNG is SVG rasterized. Nothing in
-Nectar rasterizes today.
+`svg` or `png`. Every code engine returns its graphic as SVG, so a PNG is SVG rasterized.
 
 Forces:
 
@@ -34,6 +33,10 @@ at the SVG's own size and a scale of 1.
 
 **Out of scope:** a scale or DPI option; PNG anywhere but `nectar render`, such as images in the
 website; rasterizing in the WebAssembly build; other raster formats.
+
+## Latitude
+
+None.
 
 ## Alternatives considered
 

@@ -10,15 +10,16 @@
 
 Projects keep their documentation as Markdown in the repository, next to the code: user manuals,
 developer manuals, specifications. HiveVM's projects do, and so do others outside it. They need it
-as a website to read and link, and as a PDF to hand out, print or archive.
+as a website to read and link, as a PDF to hand out, print or archive, and as an EPUB to read on
+an e-reader.
 
-Today the website comes from Hugo with a theme. Hugo is a Go binary built for one job, a static
-site: it gives no PDF, and it runs only as a program on a machine. It cannot be embedded in
-another tool, and it cannot run in a browser or in a WebAssembly host to preview or render
-documentation where it is edited. HiveVM's PDFs came from its own Gradle plugin `org.hivevm.doc`
-through Apache FOP, a second tool chain with a Markdown dialect of its own, tied to the JVM and to
-Gradle. The two outputs drifted apart in diagrams, highlighting and includes, and in what raw HTML
-and a page break mean. The plugin has left this repository; its PDFs have to come from somewhere.
+The tools that make these outputs each make one. Hugo builds the website with a theme. Hugo is a
+Go binary built for one job, a static site: it gives no PDF, and it runs only as a program on a
+machine. It cannot be embedded in another tool, and it cannot run in a browser or in a WebAssembly
+host to preview or render documentation where it is edited. HiveVM's PDFs came from its own Gradle
+plugin `org.hivevm.doc` through Apache FOP, a second tool chain with a Markdown dialect of its own,
+tied to the JVM and to Gradle. The two outputs drifted apart in diagrams, highlighting and
+includes, and in what raw HTML and a page break mean.
 
 What is missing is one engine, written in Rust, that turns the same Markdown into all these outputs
 and runs anywhere: as a command line, as a library, and compiled to WebAssembly. With it, the
@@ -39,10 +40,12 @@ projects pick for the same reason: one engine, one dialect, everywhere.
 A core in Rust that parses the sources into a document model of its own and enriches it in passes,
 with renderers for HTML, PDF and EPUB behind one interface. The command line, the local server,
 and later a WebAssembly build are thin shells around it. The core owns a port for every effect
-that depends on the host, such as files, threads and requests to the web, and stays free of the
-technology behind them, so that it compiles to WebAssembly. Code engines that not every host can
-offer, such as Graphviz, PlantUML or the TextMate highlighter, sit behind a port too and are chosen
-per host.
+that depends on the host, such as the project's files, threads, the host's environment, requests
+to the web, programs, serving HTTP and watching files, and stays free of the technology behind
+them, so that it compiles to WebAssembly. Code engines that need nothing of the host, such as the
+railroad and rough engines, go wherever the core goes. Code engines that not every host can
+offer, such as Graphviz, PlantUML or the TextMate highlighter, sit behind a port too and are
+chosen per host.
 
 ## Goals / Success Criteria
 
@@ -66,18 +69,19 @@ Only a normalization renumbers them
    image it cannot embed, the system shall report it as a warning with file and line instead of
    dropping it silently.
 5. **G-5** — When a fenced code block names a language with a TextMate grammar, `railroad`, or
-   `rough`, the system shall highlight or draw it in every output. When the engine a block needs is
-   missing on the host, or fails, such as a program that is missing or a text the engine cannot
-   read, it shall keep the block as plain code and report a warning.
+   `rough`, the system shall highlight or draw it in every output. When the engine a block needs,
+   built in or a program `nectar.toml` names, is missing on the host or fails, such as a program
+   that is not installed, a program that writes no SVG, or a text the engine cannot read, it shall
+   keep the block as plain code and report a warning with file and line.
 6. **G-6** — When a file below the project root changes while `nectar serve` runs, the system shall
    rebuild and reload every connected browser. Errors appear in a panel on the page, and the server
    keeps running.
 7. **G-7** — When a link, include or image points outside the project root, the system shall not
    follow it and shall report it with file and line.
-8. **G-8** — When `nectar-core`, the renderers and the portable code engines, railroad and rough,
-   are compiled for `wasm32-unknown-unknown`, they shall build and link into one module, and a
-   project given as files in memory shall produce the same website as the command line with the
-   same code engines.
+8. **G-8** — When `nectar-core`, the renderers (`nectar-html`, `nectar-pdf`) and the portable code
+   engines (`nectar-railroad`, `nectar-rough`) are compiled for `wasm32-unknown-unknown`, they
+   shall build and link into one module, and a project given as files in memory shall produce the
+   same website as the command line with the same code engines.
 9. **G-9** — When a source contains raw HTML and `nectar.toml` does not set `html = true`, the
    system shall show it as text and report a warning with file and line; with `html = true` it
    shall pass it to the website, while the PDF and the EPUB still report it (G-4).
@@ -85,18 +89,18 @@ Only a normalization renumbers them
     it, or to the file `-o` names, without reading a `nectar.toml`, and shall read nothing outside
     the file's directory.
 11. **G-11** — When `nectar render` is given a language and a text, the system shall write the
-    output of the code engine that supports the language, as the format `-f` or the extension of
-    `-o` names, to the file `-o` names or to standard output, and shall exit non-zero and write
+    output of the code engine that supports the language, in the format `-f` or the extension of
+    `-o` names, to the file `-o` names or to standard output. It shall exit non-zero and write
     nothing when no engine supports the language, the output does not allow the format, or the
     engine fails.
 12. **G-12** — When a code block or `nectar render` names `rough` and its text is an SVG, the
-    system shall return a sketch of it: every shape redrawn in its own colours, styled by the
-    `data-rough-*` attributes on it or an ancestor, over those of the `<use>` that draws it, over
-    the defaults of `[engine.rough]` in the project's `nectar.toml`, while a shape in a marker, in
-    an entity of a DTD, or drawn through a `<use>` the engine cannot resolve is redrawn in those
-    defaults; its text as outlines; and the same text giving the same
-    graphic. Text that is no SVG, an unknown `data-rough-*` attribute, or a value the engine
-    cannot read shall fail as an engine does under G-5 and G-11.
+    system shall return a sketch of it. The sketch shall redraw every shape in its own colours,
+    styled by the `data-rough-*` attributes on it or an ancestor, over those of the `<use>` that
+    draws it, over the defaults of `[engine.rough]` in the project's `nectar.toml`. It shall redraw
+    in those defaults a shape in a marker, in an entity of a DTD, or drawn through a `<use>` the
+    engine cannot resolve. It shall draw the SVG's text as outlines, and the same text shall give
+    the same graphic. Text that is no SVG, an unknown `data-rough-*` attribute, or a value the
+    engine cannot read shall fail as an engine does under G-5 and G-11.
 13. **G-13** — When a document sets `enabled = true` under `[document.epub]`, the system shall also
     write an EPUB 3.3 publication from the same document model as its website, with a navigation
     document of its chapters and with its images and graphics inside the container. EPUBCheck shall
@@ -112,26 +116,31 @@ against them. Each has a measure concrete enough to settle a disagreement and st
 `Q-n`, cited like a goal. Security goals, what the system must never do, belong here, derived
 from the threats below.
 
-- **Q-1** — Portability: the core and the renderers run wherever Rust compiles, WebAssembly
-  included, because that is what Hugo cannot do. Measured by a structural test that fails on any
-  use of a file system, process, thread or async runtime API in `nectar-core` and the renderer
-  crates; only the adapters (`nectar-fetch`, `nectar-native`, `nectar-process`) and the shells
-  (`nectar`, `nectar-server`) use them.
+- **Q-1** — Portability: the core, the renderers and the portable code engines run wherever Rust
+  compiles, WebAssembly included, because that is what Hugo cannot do. Measured by a structural
+  test over `nectar-core`, the renderers (`nectar-html`, `nectar-pdf`), the code engines
+  `nectar-textmate`, `nectar-railroad` and `nectar-rough`, and `nectar-wasm-link`. It fails on any
+  use of the host's environment, file system, network, processes or threads from the standard
+  library in their code, and on any dependency or dev-dependency of theirs on an adapter crate
+  (`nectar-fetch`, `nectar-native`, `nectar-process`, `nectar-server`) or on a crate that brings
+  an async runtime, an HTTP client or server, a file watcher, or files, as the test names them.
 - **Q-2** — Fidelity between outputs: a source means the same thing on the website, in the PDF and
   in the EPUB, so nobody maintains the documentation twice. Measured on the user guide in
-  `docs/guide`: every heading, paragraph, table, figure and code block of the website appears in the
-  PDF and in the EPUB, or a diagnostic says it does not (G-4).
+  `docs/guide`: every heading, paragraph, table, image or graphic, and code block of the website
+  appears in the PDF and in the EPUB, or a diagnostic says it does not (G-4).
 - **Q-3** — Determinism: the same sources and configuration give byte-identical output, so a build
-  can be diffed and cached. Measured by two builds of the user guide in a row, on the same machine
-  and with images from the web offline, giving identical files.
+  can be diffed and cached. Measured by two builds of the user guide in a row with `--offline`, on
+  the same machine, giving identical files, the EPUB among them.
 - **Q-4** — Responsiveness while writing: an edit shows up in the browser before the writer looks
   over. Measured as the median of nine rebuilds of the user guide in a debug build, each after a
   one-line edit, with the engine cache warm, in under 200 ms, while no other check of the gate
   runs.
 - **Q-5** — Confinement: Nectar touches nothing the writer did not point it at. Measured by tests
-  that build fixture projects whose links, includes and images point outside the root and whose
-  code blocks try shell injection, run with `--offline` and traced on Linux, and fail on any file
-  access outside the root and the output directory, any extra process, and any network request.
+  that build fixture projects whose links, includes, images and symbolic links point outside the
+  root and whose code blocks try shell injection, run with `--offline` and traced on Linux. They
+  fail on any file access outside the root, its parent directories, and what the dynamic loader
+  and the standard library read of the system, on any process but Nectar's own, and on any use of
+  the network.
 
 ## Non-Goals
 
@@ -147,7 +156,8 @@ What this project explicitly does not try to do.
 - No editor. Nectar renders and previews; writing happens in the editor of the writer's choice.
 - No hosting. `nectar build` writes files; publishing them, to GitHub Pages or elsewhere, is the
   project's business.
-- No output formats beyond the website, the PDF and the EPUB, such as DOCX or man pages.
+- No document formats beyond the website, the PDF and the EPUB, such as DOCX or man pages.
+  `nectar render` writes one graphic or one highlighted text, as G-11 says, not a document.
 
 ## Constraints
 
@@ -194,7 +204,9 @@ exist for an agent. One a test can decide is restated as a `Q-n`, so that it is 
     the code blocks fed to them are not.
   - Other machines on the network must not reach `nectar serve` unless the writer asks for it.
   - In WebAssembly, the host decides what Nectar sees; Nectar has no access of its own.
-- The system shall never read or write a file outside the project root and the output directory.
+- The system shall never read or write a file outside the project root and the output directory,
+  except the paths a command names itself: the Markdown file `nectar build` is given and the path
+  its `-o` names, and the file `nectar render` reads and the path its `-o` names.
 - The system shall never run a program not named in `nectar.toml`, and shall pass code to it only
   on standard input, never as arguments or through a shell.
 - The system shall never make a network request with `--offline`, nor any request other than
@@ -221,4 +233,5 @@ maintained.
 - Where diagrams of Graphviz or PlantUML, or highlighted code in WebAssembly, are wanted, the host
   provides an engine for them: on the command line the programs are installed and the TextMate
   engine is built in, in WebAssembly the host offers its own, or the blocks stay code.
-- The bundled TextMate grammars and themes keep licences compatible with BSD-3-Clause.
+- The bundled TextMate grammars and themes keep licences compatible with BSD-3-Clause, and
+  `giallo` and the CSL styles and locales keep the licences their named exceptions cover.

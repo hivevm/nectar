@@ -35,9 +35,9 @@ The forces:
 - What the archives are called, what `SHA256SUMS` holds and what signs the attestations becomes an
   interface other repositories rely on; a change to it breaks them without a test here noticing,
   unless the installer they use is tested here.
-- [DEV-one-agent-human-reviews](DEV-one-agent-human-reviews.md) keeps releases with the maintainer,
-  and [SEC-actions-pinned-by-sha](SEC-actions-pinned-by-sha.md) has every action referenced by its
-  commit SHA.
+- [DEV-one-session-starts-fresh-ones](DEV-one-session-starts-fresh-ones.md) keeps releases with the
+  maintainer, and [SEC-actions-pinned-by-sha](SEC-actions-pinned-by-sha.md) has every action
+  referenced by its commit SHA.
 
 ## Decision
 
@@ -66,6 +66,10 @@ for the host and installs its binary only when it matches the checksums its call
 and a decision of its own; static `musl` builds for Alpine, which a decision of its own can add as
 further targets; signing beyond the attestation, such as Sigstore bundles beside the archives;
 `hivevm/features` itself, its Feature, its tests and the workflow that takes a release.
+
+## Latitude
+
+None.
 
 ## Alternatives considered
 
@@ -118,8 +122,9 @@ further targets; signing beyond the attestation, such as Sigstore bundles beside
   are an interface now, and changing them is a major release; Alpine and other hosts without glibc
   get no Feature; the Linux runners are pinned and age, and their retirement forces a new
   floor.
-- Follow-ups: none. The first release under this interface is `nectar-v0.1.1`; `nectar-v0.1.0`
-  stays published and is not for `hivevm/features` to take.
+- Follow-ups: none. The first release under this interface is `nectar-v0.1.1`, and
+  `nectar-v0.2.0` follows it; `nectar-v0.1.0` stays published and is not for `hivevm/features` to
+  take.
 
 ## Enforcement
 

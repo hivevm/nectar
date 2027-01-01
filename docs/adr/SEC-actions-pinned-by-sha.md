@@ -27,6 +27,10 @@ version as a pull request.
 as the latest stable; Dependabot for Cargo dependencies; where secrets live, since the
 specification names no credential beyond the workflow's own token.
 
+## Latitude
+
+None.
+
 ## Alternatives considered
 
 - **Major version tag** — as the template ships; fixes within a major arrive without a pull

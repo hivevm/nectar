@@ -41,8 +41,8 @@ These properties shape the security posture of the coding agents working here:
   [**Repository settings**](CONTRIBUTING.md#repository-settings) stays off:
   [`.github/CODEOWNERS`](.github/CODEOWNERS) names the owner, and the rule is guarded by that
   maintainer reviewing every change
-  ([DEV-one-agent-human-reviews](docs/adr/DEV-one-agent-human-reviews.md)), not by GitHub. A second
-  maintainer turns the requirement on. Two limits are worth knowing.
+  ([DEV-one-session-starts-fresh-ones](docs/adr/DEV-one-session-starts-fresh-ones.md)), not by
+  GitHub. A second maintainer turns the requirement on. Two limits are worth knowing.
   [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) is deliberately not gated, because
   [§5](AGENTS.md#5-quality-bar--definition-of-done) requires it to be updated in the same change as
   the structure it describes. And a code owner GitHub does not know matches nobody, so the file

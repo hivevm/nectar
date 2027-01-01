@@ -109,7 +109,7 @@ None.
 
 ## Consequences
 
-- Positive: the specification says what the binary holds, and every archive from the next release
+- Positive: the specification says what the binary holds, and every archive from `nectar-v0.2.0`
   on meets what the CSL project asks.
 - Positive: Nectar stays under BSD-3-Clause, and no dependency changes.
 - Negative / trade-offs: a second exception to a simple rule. Who redistributes Nectar has to keep

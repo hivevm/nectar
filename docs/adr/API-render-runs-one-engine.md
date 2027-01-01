@@ -7,12 +7,12 @@
 
 ## Context
 
-A fenced code block names a language, and a code engine turns its text into highlighted code or
-a graphic (G-5). Today that only happens inside a document: to see what `railroad`, a TextMate
-grammar or a `[engine.process.*]` program makes of a snippet, the writer has to put it into a
-Markdown file and build. The writer wants to call an engine directly from the command line: text
-in, the engine's output out, for a quick look, for a script, or to place a diagram somewhere
-Nectar does not build.
+A fenced code block names a language, and a code engine turns its text into highlighted code or a
+graphic (G-5). Without a command of its own, that happens only inside a document: to see what
+`railroad`, a TextMate grammar or a `[engine.process.*]` program makes of a snippet, the writer has
+to put it into a Markdown file and build. The writer wants to call an engine directly from the
+command line: text in, the engine's output out, for a quick look, for a script, or to place a
+diagram somewhere Nectar does not build.
 
 Forces:
 
@@ -61,6 +61,10 @@ file `-o` names, or to standard output.
 **Out of scope:** several snippets in one call; a dark-theme variant chosen on the command line;
 options of an engine, such as a theme, on the command line instead of in `nectar.toml`; how a
 graphic becomes a PNG, which a separate ADR decides.
+
+## Latitude
+
+None.
 
 ## Alternatives considered
 

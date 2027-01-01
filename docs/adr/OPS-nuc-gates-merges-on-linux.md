@@ -4,7 +4,6 @@
 - **Date:** 2026-12-27
 - **Deciders:** Markus Brigl
 - **Applies to:** `Cargo.toml`, `deny.toml`, `nuc.toml`, `scripts/check-build.sh`, `scripts/check-timed.sh`, `.github/workflows/checks.yml`, the workflow that builds on macOS and Windows, the Build, Test & Run section of `README.md`, `docs/guide/`, and the tests that measure Q-2, Q-3 and Q-4
-- **Supersedes:** [OPS-nuc-gates-cargo-on-linux](OPS-nuc-gates-cargo-on-linux.md)
 - **Role:** toolchain
 
 ## Context
@@ -22,7 +21,7 @@ template release as nuc's own ports. A project declares its own checks in `nuc.t
 there the workflows that are no gate. Nectar's own checks are bash scripts under `scripts/` and
 `.github/scripts/`.
 
-The design revision of 2026-12-27 found two things about OPS-nuc-gates-timed-tests-alone.
+The design revision of 2026-12-27 found two things about this decision as it then stood.
 
 - **A successor per release of nuc.** Its Decision named how nuc spells two things: the key
   `alone` of a check, and the one form of a step that nuc's rule reads in a workflow that is no
@@ -35,13 +34,12 @@ The design revision of 2026-12-27 found two things about OPS-nuc-gates-timed-tes
   15 minutes with no step run, while Windows passed. The clause said nothing of a job that got no
   runner.
 
-OPS-nuc-gates-cargo-on-linux settled both. Its review found that clause 6 named a job without a
-runner by "a job that ends before any step ran". A job that fails in its setup, such as on a
-pinned action it cannot resolve, ends that way too, and its failure is a result. GitHub marks a
-job without a runner by itself: it cancels the job, in the runs read here after 15 to 20 minutes,
-with the annotation "The job was not acquired by Runner of type hosted even after multiple
-attempts". The clause also left
-open a job that is still queued.
+The first form of this decision after that revision settled both. Its review found that clause 6
+named a job without a runner by "a job that ends before any step ran". A job that fails in its
+setup, such as on a pinned action it cannot resolve, ends that way too, and its failure is a result.
+GitHub marks a job without a runner by itself: it cancels the job, in the runs read here after 15 to
+20 minutes, with the annotation "The job was not acquired by Runner of type hosted even after
+multiple attempts". The clause also left open a job that is still queued.
 
 A timed test, such as Q-4's rebuild in under 200 ms, holds its bound only on a machine that runs
 nothing beside it. `nuc gate` starts its checks side by side unless `nuc.toml` asks it to run one
@@ -125,9 +123,9 @@ None.
 ## Alternatives considered
 
 - **The mechanics of nuc in the Decision** — the key `alone` and the one step form
-  `run: bash scripts/<name>.sh` named in clauses 4 and 6. Chosen in OPS-nuc-gates-timed-tests-alone.
-  It did not stand: each release of nuc that changed one of them cost a successor, three in three
-  days.
+  `run: bash scripts/<name>.sh` named in clauses 4 and 6. Chosen before the design revision of
+  2026-12-27. It did not stand: each release of nuc that changed one of them cost a successor, three
+  in three days.
 - **Clauses 4 to 6 in an ADR of their own** — a smaller ADR takes the mechanics, and a release of
   nuc supersedes only that one. Not chosen: the churn stays, only in a smaller record.
 - **Keep the ADR and accept the cost of a successor per release** — not chosen: each cost two
@@ -136,13 +134,13 @@ None.
   of 20 merges the job on macOS got no runner, and the other system's result reads the same code.
 - **Merge on the gate on Linux alone where neither system got a runner** — not chosen: then no
   run on macOS or Windows reads the change before it reaches `main`.
-- **A job that ended before any step ran is no result** — chosen in
-  OPS-nuc-gates-cargo-on-linux. It did not stand: a job that fails in its setup ends so too, and
-  GitHub names a job without a runner by its cancellation and annotation.
+- **A job that ended before any step ran is no result** — chosen in the first form of this decision
+  after the design revision of 2026-12-27. It did not stand: a job that fails in its setup ends so
+  too, and GitHub names a job without a runner by its cancellation and annotation.
 - **A job still queued is no result once the other system is green** — the maintainer merges
   without waiting for the cancellation. Not chosen: a runner may still take the job, and GitHub
   cancelled each such job read here within 20 minutes.
-- **The flag `--ci` named in clause 5** — as in OPS-nuc-gates-timed-tests-alone. Not chosen: a
+- **The flag `--ci` named in clause 5** — as before the design revision of 2026-12-27. Not chosen: a
   flag is a mechanic of nuc, which `checks.yml` spells and nuc's rule holds.
 - **The template's runner `scripts/check-all.sh` as the gate** — the job on Linux calls the
   runner, which runs `scripts/check-build.sh` by a `run` line and `scripts/check-timed.sh` last and
@@ -170,9 +168,9 @@ None.
   workflow on macOS and Windows would repeat each command, and the steps would drift between the
   two.
 - **`scripts/check-timed.sh` waits by `ps`** — the script polls `ps` until the gate runs no other
-  check, and the table of the timed tests stands last in `nuc.toml`. Chosen in
-  OPS-nuc-gates-linux-holds-platforms. It did not stand: from nuc 0.14.0 on, `alone = true` makes
-  the gate wait, on every system, and the script needs no wait of its own.
+  check, and the table of the timed tests stands last in `nuc.toml`. Chosen in the first two forms
+  of this decision, because `nuc gate` up to 0.13.0 knew no wait. It did not stand: from nuc 0.14.0
+  on, `alone = true` makes the gate wait, on every system, and the script needs no wait of its own.
 - **Both the key and the wait by `ps`** — the script keeps its wait for a gate without the key.
   Not chosen: `minimum` in `nuc.toml` is above 0.14.0, so no `nuc` without the key runs the gate,
   and two waits are two places to keep.
@@ -182,12 +180,13 @@ None.
 - **The key held by review alone** — no test reads `nuc.toml`. Not chosen: the key could be
   dropped unseen, and a test that reads the table decides it.
 - **The guarantee of clause 6 held by review** — the review judges that the workflow on macOS and
-  Windows runs no script the gate does not run. Chosen in OPS-nuc-gates-linux-platforms-report. It
-  did not stand: from nuc 0.14.0 on, the rule `github/check-lists` decides it for the form that
-  clause 6 now requires.
+  Windows runs no script the gate does not run. Chosen with the take-up of template v0.15.0, while
+  nuc 0.13.0 read no script of a workflow that is no gate. It did not stand: from nuc 0.14.0 on, the
+  rule `github/check-lists` decides it for the form that clause 6 now requires.
 - **The guarantee of clause 6 held by a check of Nectar's own** — a bash script under
   `.github/scripts/` that compares the scripts of the workflow with the declared checks. Not
-  chosen: nuc's rule decides it.
+  chosen: nuc's rule decides it. Before that rule, the workflow ran two scripts, and a review saw a
+  third one.
 - **No form for the steps of the workflow** — the rule holds what it reads, and the review the
   rest. Not chosen: a step in another form would pass the rule unseen, and no rule would name the
   form the review holds the steps to.

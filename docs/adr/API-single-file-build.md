@@ -7,8 +7,8 @@
 
 ## Context
 
-Every command of Nectar reads a `nectar.toml` with at least one `[[document]]`; without one it
-stops with "cannot read the configuration". The smallest configuration is two lines, but writing
+A build of a project reads a `nectar.toml` with at least one `[[document]]`; without one it stops
+with "cannot read the configuration". The smallest configuration is two lines, but writing
 it is a step between a Markdown file and its PDF that a writer who wants one PDF does not need.
 The maintainer wants `nectar build` to take a Markdown file and write its PDF, with no
 configuration.
@@ -23,8 +23,8 @@ The forces:
   PDF renderer needs no website to run.
 - G-5 keeps a block plain code and reports it when its engine is not configured; Graphviz and
   PlantUML run only where `nectar.toml` sets them up under `[engine.process.*]`.
-- The specification names projects only (G-1). This decision needs a goal of its own, G-10,
-  which the maintainer lands.
+- G-1 names projects only. G-10 is the goal of this decision, which the maintainer landed in the
+  specification.
 
 ## Decision
 
@@ -46,6 +46,10 @@ to the file's name with `.pdf` next to it, or to the file `-o` names.
 **Out of scope:** `serve` for a single file; a website or print view for a single file; several
 files in one call; choosing the output format; reading settings such as variables or print
 options from anywhere but the file's own front matter.
+
+## Latitude
+
+None.
 
 ## Alternatives considered
 
@@ -71,7 +75,7 @@ options from anywhere but the file's own front matter.
 - Pandoc — <https://pandoc.org/MANUAL.html>: `pandoc in.md -o out.pdf`, one file in, one file out,
   no project file.
 - mdBook — <https://rust-lang.github.io/mdBook/>: needs its `book.toml` for every build, as Nectar
-  does today.
+  does for a project.
 
 ## Consequences
 

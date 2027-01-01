@@ -13,7 +13,7 @@
 carries attributes. That fails where the writer does not write the SVG:
 `nectar render railroad g.txt | nectar render rough` passes railroad's SVG, which has no
 `data-rough-*` attributes, and so does any SVG another tool exports. The writer asked whether the
-engine takes parameters; today only the SVG can give them.
+engine takes parameters; without defaults, only the SVG can give them.
 
 Forces:
 
@@ -48,6 +48,10 @@ engine does not know when the configuration is loaded.
 **Out of scope:** options on the command line; defaults per document or per code block, such as
 an info string `rough fill_style=dots`; settings that Rough.js does not have.
 
+## Latitude
+
+None.
+
 ## Alternatives considered
 
 - **Options on the command line (`nectar render rough --roughness 2`).** Not chosen:
@@ -60,7 +64,7 @@ an info string `rough fill_style=dots`; settings that Rough.js does not have.
 - **Keys in kebab case, the same as the attributes.** Not chosen: every other key of
   `nectar.toml` is snake case; the attribute names stay kebab case, as HTML's `data-*` are.
 - **A wrapper the writer adds to the SVG (`<g data-rough-…>` around the content).** Not chosen:
-  that is the workaround today, and it does not work in a pipe without a further tool.
+  that is the workaround without defaults, and it does not work in a pipe without a further tool.
 
 ## Sources / Prior art
 
