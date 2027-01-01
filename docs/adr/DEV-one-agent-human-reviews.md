@@ -1,7 +1,7 @@
 # DEV-one-agent-human-reviews: One coding agent implements, the maintainer reviews every change, nothing runs unattended
 
-- **Status:** 🟢 accepted
-- **Date:** 2026-10-25
+- **Status:** ⚪ superseded by DEV-one-session-starts-fresh-ones
+- **Date:** 2027-01-01
 - **Deciders:** Markus Brigl
 - **Applies to:** every change, every agent session, the specification, the ADR record, and the release workflows under `.github/workflows/`
 - **Role:** harness

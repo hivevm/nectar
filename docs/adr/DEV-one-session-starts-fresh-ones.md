@@ -1,6 +1,6 @@
 # DEV-one-session-starts-fresh-ones: One coding agent works with the maintainer from one session that starts fresh sessions for tickets and reviews; the maintainer reviews every change, nothing runs unattended
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2027-01-01
 - **Deciders:** Markus Brigl
 - **Applies to:** every change, every agent session and every worktree it starts, the specification, the ADR record, and the release workflows under `.github/workflows/`

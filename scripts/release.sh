@@ -6,7 +6,7 @@
 # checks, by the host's CLI in a step of its own (NUC-host-is-an-adapter §2), and that
 # nuc.toml names under not_gates; nuc gate still runs this script by its table in nuc.toml, so
 # what the release packs is checked before a tag is pushed. The release itself is the
-# maintainer's (DEV-one-agent-human-reviews): the workflow runs it on a pushed tag, never this
+# maintainer's (DEV-one-session-starts-fresh-ones): the workflow runs it on a pushed tag, never this
 # repository's hooks.
 #
 # - without a command, the check nuc gate runs: the files every archive carries are
