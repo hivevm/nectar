@@ -21,16 +21,17 @@ that creates this ticket deletes.
 
 - [ ] Given the tree after the change, when `[lanes] risky` of `nuc.toml` is read, then it names
       `scripts/lib/` beside the four release paths it names today.
-- [ ] Given a scratch branch that changes only `scripts/lib/bash.sh` and ends in a hand-off with
-      `Lane: normal`, when `nuc branch ready` runs, then it refuses the hand-off for its lane.
-      Before the change, it accepts that lane.
+- [ ] Given nuc.toml after the change, when the comment above `[lanes]` is read, then it names
+      `scripts/lib/` as a path the release script sources.
 - [ ] Given the change, when `nuc gate` runs, then it passes.
 
 ## Read first
 
 - Touches: `nuc.toml`
-- [NUC-changes-take-three-lanes](../../adr/NUC-changes-take-three-lanes.md), clauses 1 and 2
-- `nuc explain branch/ready`
+- [NUC-changes-take-three-lanes](../../adr/NUC-changes-take-three-lanes.md), clauses 1 and 5, and
+  *Latitude*, which lets a project add paths to `[lanes]` without an ADR
+- `nuc explain branch/ready`: it judges the lane by `[lanes]` at the merge base and at
+  `origin/main`, so a branch sees the new lane only once this ticket has landed
 
 ## Blocked by
 
