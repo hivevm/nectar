@@ -25,8 +25,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # which checks a fixture's files out with CRLF and prints a warning naming each file; a check
 # then reads a status word with a carriage return, and a needle meets a file name in a warning.
 # The fixtures are written with LF and read as they are written. The count starts at 0: the
-# unset above drops a GIT_CONFIG_COUNT the environment set, with the settings it counts, since
-# they would reach every fixture as 'git -c' does.
+# unset of the bash floor, sourced above, drops a GIT_CONFIG_COUNT the environment set, with the
+# settings it counts, since they would reach every fixture as 'git -c' does.
 export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.autocrlf GIT_CONFIG_VALUE_0=false
 
 work="$(mktemp -d)"
