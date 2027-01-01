@@ -48,13 +48,20 @@ session start fresh sessions for tickets and reviews.
 - **The agent and the maintainer.** The agent is Claude Code with Claude Opus 5.5. The maintainer
   is Markus Brigl.
 - **The maintainer's session.** The maintainer works with one session at a time. Only that session
-  starts other sessions.
+  starts tickets and the sessions that work them.
 - **Fresh sessions.** The maintainer's session may start a fresh session of the same agent and
   model, through the agent's own subagent mechanism, for each of these:
   - a review, a design revision, or a leg of a normalization, as its skill says;
   - one ticket, in a git worktree of its own on the ticket's branch, as `work-tickets` says;
   - a search or other independent work whose answer is a conclusion, as
     [`AGENTS.md` §4](../../AGENTS.md#4-working-style) allows.
+
+  A session is continued through the agent's `SendMessage` to it.
+- **Attended fresh sessions.** A fresh session that the maintainer's session starts and waits for
+  is attended. It counts as a session the human sits in, for the dispatch of `work-tickets`.
+- **Sessions of a fresh session.** A fresh session may start fresh review or search sessions for
+  its own work. Each of them reports back to the session that started it. A fresh session must
+  not start a ticket.
 - **Open agent work.** At most one ticket may be open at a time. Several tickets may be open at
   once only when the maintainer instructs it for that dispatch. Their number must not exceed the
   number the maintainer names. A review or a search beside a ticket does not count toward that cap.
